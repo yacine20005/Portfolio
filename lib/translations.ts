@@ -2,12 +2,11 @@
  * Traductions FR/EN — uniquement les strings qui changent selon la langue.
  * Les données statiques (thèmes, icônes, URLs, tags techniques) sont dans static-data.ts.
  */
-import type { NavLink, AboutData, SkillsData, ProjectsData, ExperienceData, ContactData, FooterData, FeaturedProjectsData, WebsitesData } from './types';
+import type { NavLink, AboutData, SkillsData, ReportsData, ExperienceData, ContactData, FooterData, FeaturedProjectsData, WebsitesData } from './types';
 import {
   NAV_IDS,
   SKILLS_LIST,
-  PROJECTS_STATIC,
-  PROJECTS_VIEW_ALL_LINK,
+  REPORTS_STATIC,
   EXPERIENCE_DATES,
   CONTACT_INFO,
   FEATURED_PROJECTS_STATIC,
@@ -18,7 +17,7 @@ export interface TranslationDictionary {
   navLinks: NavLink[];
   aboutData: AboutData;
   skillsData: SkillsData;
-  projectsData: ProjectsData;
+  reportsData: ReportsData;
   experienceData: ExperienceData;
   contactData: ContactData;
   footerData: FooterData;
@@ -33,7 +32,7 @@ export const translations: Record<'fr' | 'en', TranslationDictionary> = {
       { name: 'Compétences', href: `#${NAV_IDS[1]}`, id: NAV_IDS[1] },
       { name: 'Sélection',   href: `#${NAV_IDS[2]}`, id: NAV_IDS[2] },
       { name: 'Sites Web',   href: `#${NAV_IDS[3]}`, id: NAV_IDS[3] },
-      { name: 'Projets',     href: `#${NAV_IDS[4]}`, id: NAV_IDS[4] },
+      { name: 'Rapports',    href: `#${NAV_IDS[4]}`, id: NAV_IDS[4] },
       { name: 'Parcours',    href: `#${NAV_IDS[5]}`, id: NAV_IDS[5] },
       { name: 'Contact',     href: `#${NAV_IDS[6]}`, id: NAV_IDS[6] },
     ],
@@ -53,34 +52,43 @@ export const translations: Record<'fr' | 'en', TranslationDictionary> = {
         { name: 'Outils & Bibliothèques', skills: [...SKILLS_LIST.tools] },
       ],
     },
-    projectsData: {
-      title: 'projets',
-      projects: [
+    reportsData: {
+      title: 'rapports',
+      intro: "Rapports scientifiques et études de cas rédigés au fil de mes projets : la question posée, le protocole, les résultats et leurs limites.",
+      read: 'Lire le rapport',
+      otherLanguage: 'English version',
+      slides: 'Diaporama',
+      pagesUnit: 'pages',
+      reports: [
         {
-          title: PROJECTS_STATIC[0].title, tags: PROJECTS_STATIC[0].tags,
-          description: "Une plateforme de gestion de jeux vidéo qui permet aux utilisateurs de parcourir, acheter, partager et commenter des jeux, gérer des profils d'utilisateurs, ajouter des amis et suivre les succès.",
-          links: [
-            { name: 'Code Source', href: PROJECTS_STATIC[0].githubHref },
-            ...(PROJECTS_STATIC[0].liveHref ? [{ name: 'Démo Live', href: PROJECTS_STATIC[0].liveHref }] : []),
-          ],
+          ...REPORTS_STATIC[0],
+          title: 'Anticiper un arrêt au stand',
+          question: "Peut-on estimer, à la fin du tour n, la probabilité d'un arrêt au stand aux tours n+1 ou n+2, sans utiliser d'information future ?",
+          context: 'Projet de cours en industrie · Formule 1',
+          result: { value: '66,37 %', label: 'de réussite Top-3 conditionnelle sur la saison 2026' },
         },
         {
-          title: PROJECTS_STATIC[1].title, tags: PROJECTS_STATIC[1].tags,
-          description: "Une étude de cas en ingénierie inverse analysant une extension de navigateur auto-défensive. Implémente l'extraction de dictionnaires de chaînes de caractères dynamiques, la manipulation d'AST sous Node.js et la reconstruction de code sémantique.",
-          links: [{ name: 'Code Source', href: PROJECTS_STATIC[1].githubHref }],
+          ...REPORTS_STATIC[1],
+          title: 'Optimisation automatique des requêtes SQL',
+          question: "Un assistant déterministe qui lit le plan d'exécution PostgreSQL, explique ses goulets d'étranglement, réécrit la requête et valide les index avant de les créer.",
+          context: 'Master 1 · Projets avancés en bases de données, sujet 9',
+          result: { value: '404×', label: "d'accélération mesurée (6,87 ms → 0,02 ms) sur 1 030 255 lignes" },
         },
         {
-          title: PROJECTS_STATIC[2].title, tags: PROJECTS_STATIC[2].tags,
-          description: "Un outil d'analyse dynamique de mémoire pour le langage C compilé en bibliothèque partagée (.so). Intercepte les appels à malloc, calloc, realloc et free dès la compilation pour détecter les fuites mémoire et les double free avec un rapport détaillé par fichier et ligne.",
-          links: [{ name: 'Code Source', href: PROJECTS_STATIC[2].githubHref }],
+          ...REPORTS_STATIC[2],
+          title: 'Optimisation des hyperparamètres par PSO hybride',
+          question: "Un essaim particulaire couplé à une recherche locale règle cinq hyperparamètres d'un réseau de neurones, comparé à la recherche aléatoire et à Optuna à budget égal.",
+          context: 'Master 1 · Optimisation et théorie de la décision, projet 11',
+          result: { value: '84,35 %', label: 'de précision moyenne en test sur Vehicle (10 exécutions)' },
         },
         {
-          title: PROJECTS_STATIC[3].title, tags: PROJECTS_STATIC[3].tags,
-          description: "Un moniteur passif de disponibilité de billetterie en TypeScript et Playwright. Combine des fenêtres d'observation à faible concurrence, un jitter gaussien de Box-Muller, un coupe-circuit automatique (Safety Lock) en cas de restriction HTTP et des alertes Discord instantanées.",
-          links: [{ name: 'Code Source', href: PROJECTS_STATIC[3].githubHref }],
+          ...REPORTS_STATIC[3],
+          title: 'Désobfusquer une extension de navigateur',
+          question: "Jusqu'où une analyse statique outillée rend-elle lisible une extension obfusquée de 186 363 octets sur une seule ligne, et où s'arrête la preuve ?",
+          context: 'Étude de cas · Rétro-ingénierie et sécurité applicative',
+          result: { value: '1\u00a0798', label: 'fragments de chaînes encodés, décodés et réinjectés (4 472 références)' },
         },
       ],
-      viewAllLink: PROJECTS_VIEW_ALL_LINK,
     },
     experienceData: {
       title: 'parcours',
@@ -162,7 +170,7 @@ export const translations: Record<'fr' | 'en', TranslationDictionary> = {
       { name: 'Skills',     href: `#${NAV_IDS[1]}`, id: NAV_IDS[1] },
       { name: 'Featured',   href: `#${NAV_IDS[2]}`, id: NAV_IDS[2] },
       { name: 'Websites',   href: `#${NAV_IDS[3]}`, id: NAV_IDS[3] },
-      { name: 'Projects',   href: `#${NAV_IDS[4]}`, id: NAV_IDS[4] },
+      { name: 'Reports',    href: `#${NAV_IDS[4]}`, id: NAV_IDS[4] },
       { name: 'Experience', href: `#${NAV_IDS[5]}`, id: NAV_IDS[5] },
       { name: 'Contact',    href: `#${NAV_IDS[6]}`, id: NAV_IDS[6] },
     ],
@@ -182,34 +190,43 @@ export const translations: Record<'fr' | 'en', TranslationDictionary> = {
         { name: 'Tools & Libraries',                    skills: [...SKILLS_LIST.tools] },
       ],
     },
-    projectsData: {
-      title: 'projects',
-      projects: [
+    reportsData: {
+      title: 'reports',
+      intro: 'Scientific reports and case studies written along my projects: the question asked, the protocol, the results and their limits.',
+      read: 'Read the report',
+      otherLanguage: 'Version française',
+      slides: 'Slides',
+      pagesUnit: 'pages',
+      reports: [
         {
-          title: PROJECTS_STATIC[0].title, tags: PROJECTS_STATIC[0].tags,
-          description: 'A video game management platform that allows users to browse, purchase, share, and comment on games, manage user profiles, add friends, and track game achievements.',
-          links: [
-            { name: 'View Code', href: PROJECTS_STATIC[0].githubHref },
-            ...(PROJECTS_STATIC[0].liveHref ? [{ name: 'Live Demo', href: PROJECTS_STATIC[0].liveHref }] : []),
-          ],
+          ...REPORTS_STATIC[0],
+          title: 'Anticipating a pit stop',
+          question: 'At the end of lap n, can we estimate the probability of a pit stop on lap n+1 or n+2 without using future information?',
+          context: 'Industry course project · Formula 1',
+          result: { value: '66.37%', label: 'conditional Top-3 hit rate on the 2026 season' },
         },
         {
-          title: PROJECTS_STATIC[1].title, tags: PROJECTS_STATIC[1].tags,
-          description: 'A reverse engineering case study and workflow analyzing a self-defending browser extension. Implements dynamic string dictionary extraction, AST manipulation in Node.js, and semantic code reconstruction for security audits.',
-          links: [{ name: 'View Code', href: PROJECTS_STATIC[1].githubHref }],
+          ...REPORTS_STATIC[1],
+          title: 'Automatic SQL query optimization',
+          question: 'A deterministic assistant that reads the PostgreSQL execution plan, explains its bottlenecks, rewrites the query and validates indexes before creating them.',
+          context: "Master's year 1 · Advanced database projects, topic 9",
+          result: { value: '404×', label: 'measured speedup (6.87 ms → 0.02 ms) on 1,030,255 rows' },
         },
         {
-          title: PROJECTS_STATIC[2].title, tags: PROJECTS_STATIC[2].tags,
-          description: 'A dynamic memory analysis tool for C built as a shared library (.so). Patches malloc, calloc, realloc, and free at compile-time to detect memory leaks, double frees, and invalid pointers with per-file and per-line reporting.',
-          links: [{ name: 'View Code', href: PROJECTS_STATIC[2].githubHref }],
+          ...REPORTS_STATIC[2],
+          title: 'Hyperparameter optimization with a hybrid PSO',
+          question: 'A particle swarm coupled with local search tunes five hyperparameters of a neural network, compared with random search and Optuna under the same budget.',
+          context: "Master's year 1 · Optimization and decision theory, project 11",
+          result: { value: '84.35%', label: 'mean test accuracy on Vehicle (10 runs)' },
         },
         {
-          title: PROJECTS_STATIC[3].title, tags: PROJECTS_STATIC[3].tags,
-          description: 'A passive, read-only ticket availability monitor built with TypeScript and Playwright. Combines low-competition check windows, Box-Muller Gaussian schedule jitter, an automatic HTTP Safety Lock, and instant Discord notifications.',
-          links: [{ name: 'View Code', href: PROJECTS_STATIC[3].githubHref }],
+          ...REPORTS_STATIC[3],
+          title: 'Deobfuscating a browser extension',
+          question: 'How far can tool-assisted static analysis make a 186,363-byte, single-line obfuscated extension readable, and where does the evidence stop?',
+          context: 'Case study · Reverse engineering and application security',
+          result: { value: '1,798', label: 'encoded string fragments decoded and reinjected (4,472 references)' },
         },
       ],
-      viewAllLink: PROJECTS_VIEW_ALL_LINK,
     },
     experienceData: {
       title: 'experience',

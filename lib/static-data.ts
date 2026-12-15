@@ -4,7 +4,7 @@
  */
 import { Heart, Backpack, Bot, Sparkles } from 'lucide-react';
 import React from 'react';
-import type { FeaturedProjectTheme } from './types';
+import type { FeaturedProjectTheme, ReportStatic } from './types';
 
 export function MoonOrbitIcon({
   className,
@@ -30,7 +30,7 @@ export function MoonOrbitIcon({
 }
 
 // ─── Liens de navigation (href/id sont invariants) ────────────────────────────
-export const NAV_IDS = ['about', 'skills', 'featured', 'websites', 'projects', 'experience', 'contact'] as const;
+export const NAV_IDS = ['about', 'skills', 'featured', 'websites', 'reports', 'experience', 'contact'] as const;
 
 // ─── Skills (les noms de technos ne se traduisent pas) ────────────────────────
 export const SKILLS_LIST = {
@@ -39,37 +39,37 @@ export const SKILLS_LIST = {
   tools: ['Git / GitHub', 'Docker', 'Matplotlib', 'NumPy', 'Ncurses', 'MLV Library', 'Sanity CMS', 'FLTK', 'Pillow', 'Zen'] as string[],
 };
 
-// ─── Projets (tags, liens GitHub & démo) ──────────────────────────────────────
-export const PROJECTS_STATIC: Array<{
-  title: string;
-  tags: string[];
-  githubHref: string;
-  liveHref?: string;
-}> = [
+// ─── Rapports (PDF et aperçus dans public/reports/<slug>/) ─────────────────────
+export const REPORTS_STATIC: ReportStatic[] = [
   {
-    title: 'Nuage',
-    tags: ['Python', 'Flask', 'PostgreSQL', 'HTML/CSS'],
-    githubHref: 'https://github.com/yacine20005/Nuage',
-    liveHref: 'https://nuage-sigma.vercel.app',
+    slug: 'pacelab',
+    year: '2026',
+    pages: { fr: 7, en: 7 },
+    hasSlides: true,
+    tags: ['OpenF1', 'PySpark', 'CatBoost', 'Calibration'],
   },
   {
-    title: 'JS Deobfuscation',
-    tags: ['JavaScript', 'Node.js', 'AST', 'Security'],
-    githubHref: 'https://github.com/yacine20005/JavaScript-Deobfuscation',
+    slug: 'pgopt',
+    year: '2026',
+    pages: { fr: 13, en: 13 },
+    hasSlides: true,
+    tags: ['PostgreSQL 16', 'HypoPG', 'sqlglot', 'Python'],
   },
   {
-    title: 'Mtrack',
-    tags: ['C', 'Shared Library', 'Memory Analysis', 'Makefile'],
-    githubHref: 'https://github.com/yacine20005/Mtrack',
+    slug: 'pso-hpo',
+    year: '2026',
+    pages: { fr: 16, en: 15 },
+    hasSlides: false,
+    tags: ['Python', 'scikit-learn', 'Optuna', 'Wilcoxon'],
   },
   {
-    title: 'TicketScout',
-    tags: ['TypeScript', 'Playwright', 'Automation', 'Discord Webhook'],
-    githubHref: 'https://github.com/yacine20005/Ticket-Scout',
+    slug: 'js-deobfuscation',
+    year: '2025',
+    pages: { fr: 11, en: 10 },
+    hasSlides: false,
+    tags: ['JavaScript', 'Node.js', 'webcrack', 'AST'],
   },
 ];
-
-export const PROJECTS_VIEW_ALL_LINK = 'https://github.com/yacine20005';
 
 // ─── Expériences (dates invariantes) ─────────────────────────────────────────
 export const EXPERIENCE_DATES = [

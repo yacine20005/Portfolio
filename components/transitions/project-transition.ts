@@ -337,7 +337,8 @@ export function coverAndNavigate(o: CoverOptions) {
   speedUpOnInput(s, tl)
 
   tl.to(s.seam, { scaleX: 1, duration: 0.6, ease: "expo.inOut" }, 0)
-    .to(s.top, { clipPath: `inset(0px 0px ${vh - seamY}px 0px)`, duration: 0.95, ease: "expo.inOut" }, 0.3)
+    // The halves overlap by a pixel: edge to edge at a fractional y, anti-aliasing leaves a hairline of the page.
+    .to(s.top, { clipPath: `inset(0px 0px ${Math.max(0, vh - seamY - 1)}px 0px)`, duration: 0.95, ease: "expo.inOut" }, 0.3)
     .to(s.bottom, { clipPath: `inset(${seamY}px 0px 0px 0px)`, duration: 0.95, ease: "expo.inOut" }, 0.3)
     .to(s.letters, { color: INK, duration: 0.45, ease: "power2.out" }, 0.38)
 
@@ -353,6 +354,7 @@ export function coverAndNavigate(o: CoverOptions) {
 
   // The screen is fully covered from here: safe to swap the route underneath.
   tl.call(go, undefined, 1.25)
+    .set(s.bottom, { clipPath: "inset(0px 0px 0px 0px)" }, 1.25)
     .set(s.seam, { top: vh / 2, backgroundColor: INK, scaleX: 0, transformOrigin: "50% 50%" }, 1.26)
     .to(s.seam, { scaleX: 1, duration: 0.7, ease: "expo.inOut" }, 1.3)
 }
@@ -399,7 +401,7 @@ function introStage(o: ArriveOptions, fontFamily: string): Stage {
   speedUpOnInput(s, tl)
 
   tl.to(s.seam, { scaleX: 1, duration: 0.9, ease: "expo.inOut" }, 0.1)
-    .to(s.top, { clipPath: `inset(0px 0px ${vh / 2}px 0px)`, duration: 1, ease: "expo.inOut" }, 0.75)
+    .to(s.top, { clipPath: `inset(0px 0px ${vh / 2 - 1}px 0px)`, duration: 1, ease: "expo.inOut" }, 0.75)
     .to(s.bottom, { clipPath: `inset(${vh / 2}px 0px 0px 0px)`, duration: 1, ease: "expo.inOut" }, 0.75)
     .to(s.letters, { clipPath: "inset(-20% -30% -20% -30%)", duration: 1.1, stagger: 0.05, ease: "expo.out" }, 1.0)
     .set(s.seam, { backgroundColor: INK, scaleX: 0 }, 1.6)

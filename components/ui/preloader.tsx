@@ -11,6 +11,8 @@ interface PreloaderProps {
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 const ROLL_LENGTH = 9
+const WEIGHT_EACH = 0.9
+const WEIGHT_STAGGER = 0.14
 
 export function Preloader({ onReveal, onComplete }: PreloaderProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -67,9 +69,15 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
 
   useEffect(() => {
     setMounted(true)
+  }, [])
+
+  // Lift the pre-paint curtain only once the preloader itself is committed,
+  // so no frame ever shows the page underneath.
+  useLayoutEffect(() => {
+    if (!mounted) return
     document.documentElement.classList.add("preloader-mounted")
     return () => document.documentElement.classList.remove("preloader-mounted")
-  }, [])
+  }, [mounted])
 
   useLayoutEffect(() => {
     if (window.location.hash) {
@@ -126,7 +134,9 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
     }
   }, [])
 
-  useEffect(() => {
+  // Layout effect: the rolls, seam and corners get their starting pose before
+  // the first paint instead of flashing their resting state for a frame.
+  useLayoutEffect(() => {
     if (!mounted) return
 
     if (
@@ -176,7 +186,8 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
 
       gsap.set(".pl-roll", { xPercent: -50, yPercent: 100 / ROLL_LENGTH })
       gsap.set(".pl-seam", { scaleX: 0 })
-      gsap.set(".pl-char", { "--wght": 100 })
+      // --wght lives on each letter's roll and is inherited by all of its glyphs.
+      gsap.set(".pl-roll", { "--wght": 100 })
 
       tl.fromTo(".pl-corner", { yPercent: 110 }, { yPercent: 0, duration: 0.8, stagger: 0.06, ease: "expo.out" })
 
@@ -193,18 +204,22 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
       tl.to(".pl-seam", { scaleX: 1, duration: 0.9, ease: "expo.inOut" }, "-=0.45")
         .addLabel("roll", "-=0.25")
         .to(".pl-roll", { yPercent: -100 * ((ROLL_LENGTH - 1) / ROLL_LENGTH), duration: 1.5, stagger: 0.07, ease: "expo.out" }, "roll")
-        .to(".pl-char", { "--wght": 400, duration: 1.6, stagger: 0.07, ease: "expo.out" }, "roll+=0.15")
-        .to(counter, {
-          v: 100,
-          duration: tl.duration() + 0.6,
-          ease: "power2.inOut",
-          onUpdate: () => {
-            if (counterRef.current) counterRef.current.textContent = String(Math.round(counter.v)).padStart(3, "0")
-          },
-        }, 0.2)
+        .addLabel("weight", "roll+=0.15")
+        .to(".pl-roll", { "--wght": 400, duration: WEIGHT_EACH, stagger: WEIGHT_STAGGER, ease: "sine.inOut" }, "weight")
+
+      // The counter is split on the same timeline so 050 → 075 is exactly the
+      // stretch where the name gains weight, letter after letter.
+      const paint = () => {
+        if (counterRef.current) counterRef.current.textContent = String(Math.round(counter.v)).padStart(3, "0")
+      }
+      const weightStart = tl.labels.weight
+      const weightEnd = weightStart + WEIGHT_EACH + WEIGHT_STAGGER * (WORDMARK.length - 1)
+      tl.to(counter, { v: 50, duration: weightStart - 0.2, ease: "power1.inOut", onUpdate: paint }, 0.2)
+        .to(counter, { v: 75, duration: weightEnd - weightStart, ease: "none", onUpdate: paint }, weightStart)
+        .to(counter, { v: 100, duration: 0.8, ease: "power2.out", onUpdate: paint }, weightEnd)
 
       // Ignition: the seam flares, then the black splits open along it.
-      tl.addLabel("split", "roll+=1.75")
+      tl.addLabel("split", weightEnd + 0.15)
         .to(".pl-seam", { scaleY: 3, duration: 0.18, ease: "power2.in" }, "split-=0.18")
         .add(() => onRevealRef.current?.(), "split")
         .to(".pl-top", { yPercent: -100, duration: 1.4, ease: "expo.inOut" }, "split")

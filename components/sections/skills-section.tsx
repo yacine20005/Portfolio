@@ -97,7 +97,7 @@ export function SkillsSection() {
       rows.forEach((r) => {
         const glyphs = r.stage.querySelectorAll(".sk-glyph")
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: r.stage, start: "top 88%", once: true },
+          scrollTrigger: { trigger: r.stage, start: "top 88%", toggleActions: "play none none none" },
         })
         tl.to(r.stage.querySelector(".sk-string"), {
           scaleX: 1,
@@ -121,7 +121,7 @@ export function SkillsSection() {
           duration: 1.4,
           stagger: 0.05,
           ease: "expo.out",
-          scrollTrigger: { trigger: section, start: "top 85%", once: true },
+          scrollTrigger: { trigger: section, start: "top 85%", toggleActions: "play none none none" },
         }
       )
 

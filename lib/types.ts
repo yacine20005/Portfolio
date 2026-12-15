@@ -21,22 +21,29 @@ export interface SkillsData {
     categories: SkillCategory[];
 }
 
-export interface ProjectLink {
-    name: string;
-    href: string;
-}
-
-export interface Project {
-    title: string;
-    description: string;
+export interface ReportStatic {
+    slug: string;
+    year: string;
+    pages: { fr: number; en: number };
+    hasSlides: boolean;
     tags: string[];
-    links: ProjectLink[];
 }
 
-export interface ProjectsData {
+export interface Report extends ReportStatic {
     title: string;
-    projects: Project[];
-    viewAllLink: string;
+    question: string;
+    context: string;
+    result: { value: string; label: string };
+}
+
+export interface ReportsData {
+    title: string;
+    intro: string;
+    read: string;
+    otherLanguage: string;
+    slides: string;
+    pagesUnit: string;
+    reports: Report[];
 }
 
 export interface Experience {

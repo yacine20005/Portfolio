@@ -7,7 +7,7 @@ import { ExperienceSection } from "@/components/sections/experience-section"
 import { Footer } from "@/components/sections/footer"
 import { Header } from "@/components/sections/header"
 import { HeroSection } from "@/components/sections/hero-section"
-import { ProjectsSection } from "@/components/sections/projects-section"
+import { ReportsSection } from "@/components/sections/reports-section"
 import { WebsitesSection } from "@/components/sections/websites-section"
 import { SkillsSection } from "@/components/sections/skills-section"
 import { FeaturedProjectsCinema } from "@/components/sections/featured-projects-cinema"
@@ -31,7 +31,7 @@ export default function Home() {
   }, [loading])
 
   return (
-    <div className="min-h-screen bg-obsidian text-paper overflow-hidden">
+    <div className="min-h-screen bg-obsidian text-paper overflow-clip">
       {loading && (
         <Preloader
           onReveal={() => setRevealed(true)}
@@ -48,7 +48,7 @@ export default function Home() {
         <SkillsSection />
         <FeaturedProjectsCinema />
         <WebsitesSection />
-        <ProjectsSection />
+        <ReportsSection />
         <ExperienceSection />
         <ContactSection />
       </main>
