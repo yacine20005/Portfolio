@@ -9,7 +9,7 @@ import { SmoothScrollProvider } from "@/components/providers/smooth-scroll"
 import { CustomCursor } from "@/components/ui/custom-cursor"
 import { LanguageProvider } from "@/components/providers/language-context"
 
-const inter = Inter({ subsets: ["latin"], display: "swap" })
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" })
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://yacine-hamadouche.me"),
@@ -105,7 +105,7 @@ export default function RootLayout({
           content="black-translucent"
         />
       </head>
-      <body className={`${inter.className} antialiased`}>
+      <body className={`${inter.className} ${inter.variable} antialiased`}>
         <LanguageProvider>
           <SmoothScrollProvider>
             <CustomCursor />

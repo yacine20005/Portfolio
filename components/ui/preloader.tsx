@@ -1,25 +1,38 @@
 "use client"
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react"
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { gsap } from "gsap"
+import { WORDMARK, WORDMARK_CLASS } from "@/components/sections/hero-section"
 
 interface PreloaderProps {
+  onReveal?: () => void
   onComplete: () => void
 }
 
-export function Preloader({ onComplete }: PreloaderProps) {
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+const ROLL_LENGTH = 9
+
+export function Preloader({ onReveal, onComplete }: PreloaderProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const backdropRef = useRef<HTMLDivElement>(null)
-  const gridRef = useRef<HTMLDivElement>(null)
-  const cornersRef = useRef<HTMLDivElement>(null)
-  const progressRef = useRef<HTMLDivElement>(null)
   const wordRef = useRef<HTMLSpanElement>(null)
+  const counterRef = useRef<HTMLSpanElement>(null)
   const [mounted, setMounted] = useState(false)
   const onCompleteRef = useRef(onComplete)
+  const onRevealRef = useRef(onReveal)
 
   useEffect(() => {
     onCompleteRef.current = onComplete
-  }, [onComplete])
+    onRevealRef.current = onReveal
+  }, [onComplete, onReveal])
+
+  const rolls = useMemo(
+    () =>
+      WORDMARK.split("").map((letter) => [
+        ...Array.from({ length: ROLL_LENGTH - 1 }, () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]),
+        letter,
+      ]),
+    []
+  )
 
   const introWords = [
     "HELLO",
@@ -54,6 +67,8 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
   useEffect(() => {
     setMounted(true)
+    document.documentElement.classList.add("preloader-mounted")
+    return () => document.documentElement.classList.remove("preloader-mounted")
   }, [])
 
   useLayoutEffect(() => {
@@ -119,6 +134,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       document.documentElement.classList.remove("preloader-lock", "lenis-stopped")
+      onRevealRef.current?.()
       onCompleteRef.current()
       return
     }
@@ -140,91 +156,70 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
     document.documentElement.classList.add("preloader-lock", "lenis-stopped")
 
+    let tl = null as unknown as gsap.core.Timeline
+    const fastForward = () => tl?.timeScale(4)
+
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
+      tl = gsap.timeline({
         onComplete: () => {
           window.scrollTo(0, 0)
           document.documentElement.scrollTop = 0
           document.body.scrollTop = 0
           document.documentElement.classList.remove("preloader-lock", "lenis-stopped")
           onCompleteRef.current()
-        }
+        },
       })
 
-      gsap.set([backdropRef.current, gridRef.current, cornersRef.current, progressRef.current], { yPercent: 0 })
+      const word = wordRef.current
+      const counter = { v: 0 }
+      const words = [...introWords, ...technologies_words]
 
-      introWords.forEach((word) => {
+      gsap.set(".pl-roll", { xPercent: -50, yPercent: 100 / ROLL_LENGTH })
+      gsap.set(".pl-seam", { scaleX: 0 })
+      gsap.set(".pl-char", { "--wght": 100 })
+
+      tl.fromTo(".pl-corner", { yPercent: 110 }, { yPercent: 0, duration: 0.8, stagger: 0.06, ease: "expo.out" })
+
+      // The ticker accelerates, like something spinning up.
+      words.forEach((w, k) => {
+        const d = 0.07 + 0.26 * Math.pow(0.8, k)
         tl.add(() => {
-          if (wordRef.current) wordRef.current.textContent = word
+          if (word) word.textContent = w
         })
-        tl.fromTo(
-          wordRef.current,
-          { y: 60, opacity: 0, filter: "blur(8px)" },
-          { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power3.out" }
-        )
-        tl.to({}, { duration: 0.08 })
-        tl.to(wordRef.current, {
-          y: -60,
-          opacity: 0,
-          filter: "blur(8px)",
-          duration: 0.12,
-          ease: "power3.in",
-        })
+        tl.fromTo(word, { yPercent: 110 }, { yPercent: 0, duration: d * 0.45, ease: "power3.out" })
+        tl.to(word, { yPercent: -110, duration: d * 0.4, ease: "power3.in" }, `+=${d * 0.15}`)
       })
 
-      technologies_words.forEach((tech) => {
-        tl.add(() => {
-          if (wordRef.current) wordRef.current.textContent = tech
-        })
-        tl.fromTo(
-          wordRef.current,
-          { y: 40, opacity: 0, filter: "blur(4px)" },
-          { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.06, ease: "power3.out" }
-        )
-        tl.to({}, { duration: 0.02 })
-        tl.to(wordRef.current, {
-          y: -40,
-          opacity: 0,
-          filter: "blur(4px)",
-          duration: 0.05,
-          ease: "power3.in",
-        })
-      })
+      tl.to(".pl-seam", { scaleX: 1, duration: 0.9, ease: "expo.inOut" }, "-=0.45")
+        .addLabel("roll", "-=0.25")
+        .to(".pl-roll", { yPercent: -100 * ((ROLL_LENGTH - 1) / ROLL_LENGTH), duration: 1.5, stagger: 0.07, ease: "expo.out" }, "roll")
+        .to(".pl-char", { "--wght": 400, duration: 1.6, stagger: 0.07, ease: "expo.out" }, "roll+=0.15")
+        .to(counter, {
+          v: 100,
+          duration: tl.duration() + 0.6,
+          ease: "power2.inOut",
+          onUpdate: () => {
+            if (counterRef.current) counterRef.current.textContent = String(Math.round(counter.v)).padStart(3, "0")
+          },
+        }, 0.2)
 
-      tl.add(() => {
-        if (wordRef.current) wordRef.current.textContent = "YACINE"
-      })
-
-      tl.fromTo(
-        wordRef.current,
-        { y: 60, opacity: 0, filter: "blur(8px)" },
-        { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" }
-      )
-
-      tl.to(wordRef.current, {
-        textShadow: "0 0 25px rgba(255, 255, 255, 0.4)",
-        duration: 0.6,
-        ease: "power2.out",
-      })
-
-      tl.to({}, { duration: 0.6 })
-
-      tl.to([backdropRef.current, gridRef.current, cornersRef.current, progressRef.current], {
-        yPercent: -100,
-        duration: 1.2,
-        ease: "power4.inOut",
-      })
-
-      tl.to(wordRef.current, {
-        textShadow: "0 0 0px rgba(255, 255, 255, 0)",
-        duration: 0.8,
-        ease: "power3.out"
-      }, "-=1.2")
-
+      // Ignition: the seam flares, then the black splits open along it.
+      tl.addLabel("split", "roll+=1.75")
+        .to(".pl-seam", { scaleY: 3, duration: 0.18, ease: "power2.in" }, "split-=0.18")
+        .add(() => onRevealRef.current?.(), "split")
+        .to(".pl-top", { yPercent: -100, duration: 1.4, ease: "expo.inOut" }, "split")
+        .to(".pl-bottom", { yPercent: 100, duration: 1.4, ease: "expo.inOut" }, "split")
+        .to(".pl-seam", { scaleX: 0, autoAlpha: 0, duration: 0.6, ease: "power3.in" }, "split")
+        .to(".pl-corner", { yPercent: -110, duration: 0.5, ease: "power3.in" }, "split")
     }, containerRef)
+
+    window.addEventListener("pointerdown", fastForward)
+    window.addEventListener("keydown", fastForward)
 
     return () => {
       ctx.revert()
+      window.removeEventListener("pointerdown", fastForward)
+      window.removeEventListener("keydown", fastForward)
       clearInterval(scrollInterval)
       clearTimeout(scrollTimeout)
       document.documentElement.classList.remove("preloader-lock", "lenis-stopped")
@@ -236,48 +231,41 @@ export function Preloader({ onComplete }: PreloaderProps) {
   return (
     <div
       ref={containerRef}
-      className="fixed top-0 left-0 w-full h-[100dvh] z-[9999] flex items-center justify-center select-none overflow-hidden pointer-events-none"
+      aria-hidden="true"
+      className="fixed inset-0 z-[9999] h-[100dvh] select-none overflow-hidden pointer-events-none"
     >
-      <div
-        ref={backdropRef}
-        className="absolute inset-0 bg-[#0A0A0B] w-full h-full pointer-events-auto"
-      />
+      <div className="pl-top absolute inset-x-0 top-0 h-1/2 bg-obsidian pointer-events-auto" />
+      <div className="pl-bottom absolute inset-x-0 bottom-0 h-1/2 bg-obsidian pointer-events-auto" />
 
-      <div
-        ref={gridRef}
-        className="absolute inset-0 opacity-5 pointer-events-none"
-      >
-        <div className="absolute left-1/4 top-0 bottom-0 w-px bg-white" />
-        <div className="absolute left-2/4 top-0 bottom-0 w-px bg-white" />
-        <div className="absolute left-3/4 top-0 bottom-0 w-px bg-white" />
-        <div className="absolute top-1/3 left-0 right-0 h-px bg-white" />
-        <div className="absolute top-2/3 left-0 right-0 h-px bg-white" />
+      <div className="pl-seam absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-paper" />
+
+      <div className="absolute inset-x-0 bottom-1/2 mb-[clamp(5rem,13vw,13rem)] flex justify-center overflow-hidden">
+        <span
+          ref={wordRef}
+          className="block font-inter font-light text-[clamp(1.75rem,4.5vw,3.75rem)] leading-[1.1] tracking-[-0.02em] text-paper/80"
+        />
       </div>
 
-      <div ref={cornersRef} className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-8 left-8 w-4 h-4 border-t border-l border-white/20" />
-        <div className="absolute top-8 right-8 w-4 h-4 border-t border-r border-white/20" />
-        <div className="absolute bottom-8 left-8 w-4 h-4 border-b border-l border-white/20" />
-        <div className="absolute bottom-8 right-8 w-4 h-4 border-b border-r border-white/20" />
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className={WORDMARK_CLASS}>
+          {rolls.map((glyphs, i) => (
+            <span key={i} className="relative inline-block [clip-path:inset(0_-60%_0_-60%)]">
+              <span className="invisible">{WORDMARK[i]}</span>
+              <span className="pl-roll absolute left-1/2 top-0 flex flex-col items-center">
+                {glyphs.map((g, gi) => (
+                  <span key={gi} className="pl-char block" style={{ fontWeight: "var(--wght, 400)" }}>
+                    {g}
+                  </span>
+                ))}
+              </span>
+            </span>
+          ))}
+        </div>
       </div>
 
-      <div className="relative z-10 text-center px-5 pointer-events-none">
-        <h1 className="font-inter font-normal text-[4.5rem] sm:text-[6rem] md:text-[7.5rem] lg:text-[8.125rem] leading-[0.85] tracking-tight text-paper select-none">
-          <span
-            ref={wordRef}
-            className="inline-block will-change-transform"
-          />
-        </h1>
-      </div>
-
-      <div
-        ref={progressRef}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-2 pointer-events-none"
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-white/40 animate-pulse" />
-        <span className="text-[10px] font-inter tracking-[0.2em] text-white/40 uppercase">
-          Initializing
-        </span>
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between px-5 pb-7 md:px-10 md:pb-9 text-caption uppercase tracking-[0.18em] text-paper/60">
+        <span className="overflow-hidden"><span className="pl-corner block">Portfolio</span></span>
+        <span className="overflow-hidden"><span ref={counterRef} className="pl-corner block tabular-nums text-paper">000</span></span>
       </div>
     </div>
   )

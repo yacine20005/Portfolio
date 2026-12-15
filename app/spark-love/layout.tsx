@@ -1,3 +1,4 @@
+import { TransitionBootCover } from "@/components/transitions/boot-cover";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -38,5 +39,10 @@ export default function SparkLoveLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <TransitionBootCover />
+      {children}
+    </>
+  );
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useRef } from "react"
 import { Header } from "@/components/sections/header"
 import { Footer } from "@/components/sections/footer"
 import { ProjectPreloader } from "@/components/ui/project-preloader"
@@ -20,26 +20,14 @@ export function ProjectPageShell({
   title,
   children,
 }: ProjectPageShellProps) {
-  const [loading, setLoading] = useState(true)
-  const [contentVisible, setContentVisible] = useState(false)
+  const mainRef = useRef<HTMLElement>(null)
 
   return (
     <div className={`min-h-screen bg-obsidian text-paper overflow-hidden ${themeClass}`}>
-      {loading && (
-        <ProjectPreloader
-          icon={icon}
-          accentColor={accentColor}
-          title={title}
-          onReveal={() => setContentVisible(true)}
-          onComplete={() => setLoading(false)}
-        />
-      )}
-
-      <div className={`transition-all duration-300 ${contentVisible ? "opacity-100 visible" : "opacity-0 invisible"}`}>
-        <Header />
-        <main className="relative z-10">{children}</main>
-        <Footer />
-      </div>
+      <ProjectPreloader icon={icon} accentColor={accentColor} title={title} mainRef={mainRef} />
+      <Header />
+      <main ref={mainRef} className="relative z-10">{children}</main>
+      <Footer />
     </div>
   )
 }

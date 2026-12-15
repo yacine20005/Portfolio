@@ -118,8 +118,62 @@ html.lenis body {
   overscroll-behavior: none;
 }
 
+/* Covers the page between first paint and the preloader mounting. */
+html.preloader-lock:not(.preloader-mounted) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: var(--color-obsidian);
+}
+
 .lenis-scrolling iframe {
   pointer-events: none;
+}
+
+/* ── Featured cinema (sélection) ───────────────────────────────── */
+
+/* Default (no JS / reduced motion): projects stack as full-height screens. */
+.cinema-layer,
+.cinema-layer > .cinema-inner {
+  min-height: 100svh;
+}
+
+.cinema-stage[data-cinema="on"] {
+  height: 100svh;
+  overflow: hidden;
+}
+
+.cinema-stage[data-cinema="on"] .cinema-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.cinema-stage[data-cinema="on"] .cinema-hud,
+.cinema-stage[data-cinema="on"] .cinema-scroll-hint {
+  display: flex;
+}
+
+.cinema-hint-line,
+.hint-line {
+  transform: translateX(-100%);
+  animation: cinema-hint 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes cinema-hint {
+  0% { transform: translateX(-100%); }
+  55%, 100% { transform: translateX(100%); }
+}
+
+.cinema-cta:hover,
+.cinema-cta:focus-visible {
+  border-color: var(--cta-accent);
+  color: var(--cta-accent);
+}
+
+.cinema-cta:focus-visible {
+  outline: 1px solid var(--cta-accent);
+  outline-offset: 4px;
 }
 
 /* ── Theme Accents ─────────────────────────────────────────────── */
@@ -176,3 +230,58 @@ html.lenis body {
   -webkit-text-fill-color: transparent;
   display: inline-block;
 }
+
+/* ── Skills (agent) ── */
+.sk-stage { color: #fff; }
+.sk-track {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 1078px;
+  margin: 0 auto;
+  padding: 0 1.25rem 0.35em;
+  font-size: clamp(1.75rem, 4.2vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.sk-set { display: contents; }
+.sk-set:not([data-copy="0"]) { display: none; }
+.sk-word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.04em 0.42em 0.14em 0;
+}
+.sk-glyph { display: grid; }
+.sk-ghost, .sk-ink { grid-area: 1 / 1; white-space: nowrap; }
+.sk-ghost { display: none; visibility: hidden; font-weight: 620; }
+.sk-ink { font-weight: var(--wght, 300); text-align: center; }
+@media (min-width: 768px) { .sk-track { padding-inline: 2.5rem; } }
+
+[data-sk="live"] .sk-stage { overflow-x: clip; overflow-y: visible; cursor: grab; touch-action: pan-y; }
+[data-sk="live"] .sk-stage:active { cursor: grabbing; }
+[data-sk="live"] .sk-track {
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 0.06em;
+  font-size: clamp(3.25rem, 8.8vw, 8.75rem);
+  line-height: 1;
+  will-change: transform;
+}
+[data-sk="live"] .sk-set,
+[data-sk="live"] .sk-set:not([data-copy="0"]) { display: flex; flex: none; }
+[data-sk="live"] .sk-word { padding-right: 0.5em; }
+[data-sk="live"] .sk-glyph { will-change: transform; }
+[data-sk="live"] .sk-ghost { display: block; }
+/* ── end Skills ── */
+
+/* ── Transitions (agent) ── */
+html.tr-boot body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9989;
+  background: #000;
+}
+/* ── end Transitions ── */

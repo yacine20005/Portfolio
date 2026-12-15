@@ -10,18 +10,20 @@ import { HeroSection } from "@/components/sections/hero-section"
 import { ProjectsSection } from "@/components/sections/projects-section"
 import { WebsitesSection } from "@/components/sections/websites-section"
 import { SkillsSection } from "@/components/sections/skills-section"
-import { FeaturedProjectsCarousel } from "@/components/sections/featured-projects-carousel"
+import { FeaturedProjectsCinema } from "@/components/sections/featured-projects-cinema"
 import { Preloader } from "@/components/ui/preloader"
 import { hasPreloaderRun, setPreloaderHasRun } from "@/lib/preloader-state"
 
 export default function Home() {
   const [loading, setLoading] = useState(() => !hasPreloaderRun())
+  const [revealed, setRevealed] = useState(() => hasPreloaderRun())
 
   useEffect(() => {
     if (typeof window === "undefined") return
     if (window.location.hash) {
       document.documentElement.classList.remove("preloader-lock", "lenis-stopped")
       setLoading(false)
+      setRevealed(true)
       setPreloaderHasRun(true)
     } else if (loading) {
       window.scrollTo(0, 0)
@@ -32,6 +34,7 @@ export default function Home() {
     <div className="min-h-screen bg-obsidian text-paper overflow-hidden">
       {loading && (
         <Preloader
+          onReveal={() => setRevealed(true)}
           onComplete={() => {
             setLoading(false)
             setPreloaderHasRun(true)
@@ -40,10 +43,10 @@ export default function Home() {
       )}
       <Header />
       <main>
-        <HeroSection startAnimation={!loading} />
+        <HeroSection startAnimation={revealed} />
         <AboutSection />
         <SkillsSection />
-        <FeaturedProjectsCarousel />
+        <FeaturedProjectsCinema />
         <WebsitesSection />
         <ProjectsSection />
         <ExperienceSection />
