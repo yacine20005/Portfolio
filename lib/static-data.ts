@@ -58,7 +58,7 @@ export const REPORTS_STATIC: ReportStatic[] = [
   {
     slug: 'pso-hpo',
     year: '2026',
-    pages: { fr: 16, en: 15 },
+    pages: { fr: 17, en: 17 },
     hasSlides: false,
     tags: ['Python', 'scikit-learn', 'Optuna', 'Wilcoxon'],
   },
