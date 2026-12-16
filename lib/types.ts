@@ -46,8 +46,18 @@ export interface ReportsData {
     reports: Report[];
 }
 
+export interface ExperiencePeriod {
+    /** "YYYY-MM" */
+    start: string;
+    /** "YYYY-MM", or null while ongoing. */
+    end: string | null;
+    kind: 'study' | 'work';
+}
+
 export interface Experience {
-    date: string;
+    period: ExperiencePeriod;
+    /** Name shown large on the timeline. */
+    short: string;
     title: string;
     role: string;
     description: string;
@@ -59,6 +69,7 @@ export interface Experience {
 
 export interface ExperienceData {
     title: string;
+    labels: { since: string; now: string; study: string; work: string; workStudy: string };
     experiences: Experience[];
 }
 
@@ -110,6 +121,8 @@ export interface WebsitesProject {
     title: string;
     description: string;
     imagePath: string;
+    /** Full-page capture, scrolled inside the window. */
+    screenPath: string;
     link: string;
     available?: boolean;
 }

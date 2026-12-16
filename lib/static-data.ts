@@ -4,7 +4,7 @@
  */
 import { Heart, Backpack, Bot, Sparkles } from 'lucide-react';
 import React from 'react';
-import type { FeaturedProjectTheme, ReportStatic } from './types';
+import type { ExperiencePeriod, FeaturedProjectTheme, ReportStatic } from './types';
 
 export function MoonOrbitIcon({
   className,
@@ -72,13 +72,13 @@ export const REPORTS_STATIC: ReportStatic[] = [
 ];
 
 // ─── Expériences (dates invariantes) ─────────────────────────────────────────
-export const EXPERIENCE_DATES = [
-  'September 2026 - August 2028',
-  'September 2026 - August 2028',
-  'Since June 2023',
-  'September 2023 - July 2026',
-  'September 2020 - July 2023',
-] as const;
+export const EXPERIENCE_PERIODS = [
+  { start: '2026-09', end: '2028-08', kind: 'work' },
+  { start: '2026-09', end: '2028-08', kind: 'study' },
+  { start: '2023-06', end: null, kind: 'work' },
+  { start: '2023-09', end: '2026-07', kind: 'study' },
+  { start: '2020-09', end: '2023-07', kind: 'study' },
+] as const satisfies readonly ExperiencePeriod[];
 
 // ─── Contact & socials ────────────────────────────────────────────────────────
 export const CONTACT_INFO = {
@@ -189,12 +189,14 @@ export const WEBSITES_STATIC = [
   {
     title: 'Georges Geneyne',
     imagePath: '/websites/georgesgeneyne.png',
+    screenPath: '/websites/georgesgeneyne-full.webp',
     link: 'https://georgesgeneyne.com/',
     available: true,
   },
   {
     title: 'Kreyol Wakanda',
     imagePath: '/websites/kreyolwakanda.png',
+    screenPath: '/websites/kreyolwakanda-full.webp',
     link: 'https://kreyol-wakanda.vercel.app',
     available: true,
   },
