@@ -2,7 +2,6 @@ import type React from "react"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import "@/app/globals.css"
-import { MicrosoftClarity } from "@/components/microsoft-clarity"
 import { Inter } from "next/font/google"
 import type { Metadata, Viewport } from "next"
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll"
@@ -123,7 +122,6 @@ export default function RootLayout({
         </LanguageProvider>
         <Analytics />
         <SpeedInsights />
-        <MicrosoftClarity />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

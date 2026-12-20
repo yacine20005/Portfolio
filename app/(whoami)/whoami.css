@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --w-ground: #f5f5f3;
+  --w-surface: #eaeae6;
+  --w-ink: #0d0d0f;
+  --w-muted: #4b4b50;
+  --w-cobalt: #0032db;
+}
+
+@layer base {
+  html {
+    background-color: var(--w-ground);
+    color: var(--w-ink);
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    scrollbar-color: #a8a8a4 var(--w-ground);
+    scrollbar-width: thin;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--w-ground);
+    color: var(--w-ink);
+    font-family: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    caret-color: var(--w-cobalt);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--w-cobalt);
+    color: var(--w-ground);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--w-ground);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #a8a8a4;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--w-ink);
+  }
+
+  :where(a, button, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--w-cobalt);
+    outline-offset: 3px;
+  }
+
+  [data-theme="cobalt"] :where(a, button, [tabindex="0"]):focus-visible {
+    outline-color: var(--w-ground);
+  }
+}
+
+.w-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.w-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background-color: var(--w-ink);
+  color: var(--w-ground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-180%);
+}
+
+.w-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Variable font weight animation anchor for hero. */
+.w-var-char,
+.w-var-word {
+  font-variation-settings: "wght" var(--wght, 400);
+}
+
+/* Pinned viewport stages when JS + motion are active on desktop. */
+.w-garage-track,
+.w-dreams-track {
+  position: relative;
+}
+
+.w-garage-stage,
+.w-dreams-stage {
+  position: relative;
+  min-height: 100svh;
+}
+
+.w-garage-stage {
+  background-color: var(--w-ground);
+}
+
+.w-dreams-stage {
+  background-color: var(--w-cobalt);
+}
+
+.w-garage-stage[data-pinned="on"],
+.w-dreams-stage[data-pinned="on"] {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* Seamless fade-only hover & focus states — no resting shadows or gradients. */
+.w-action-link {
+  transition: color 0.25s cubic-bezier(0.19, 1, 0.22, 1),
+    background-color 0.25s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.25s cubic-bezier(0.19, 1, 0.22, 1),
+    transform 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+}

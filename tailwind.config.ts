@@ -25,6 +25,7 @@ const config = {
       },
       fontFamily: {
         inter: ["var(--font-inter)", "Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        bricolage: ["var(--font-bricolage)", "Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       fontSize: {
         caption: ["12px", { lineHeight: "1.19" }],
