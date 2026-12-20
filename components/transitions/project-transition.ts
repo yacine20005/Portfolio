@@ -264,6 +264,7 @@ export interface CoverOptions {
 }
 
 export function coverAndNavigate(o: CoverOptions) {
+  if (stage) return
   const fontFamily = o.glyphs[0] ? getComputedStyle(o.glyphs[0]).fontFamily : FALLBACK_FONT
   const s = buildStage(o.accent, o.href, fontFamily)
   stage = s

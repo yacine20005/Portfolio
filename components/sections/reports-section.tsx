@@ -5,6 +5,7 @@ import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { ArrowUpRight } from "lucide-react"
 import { useLanguage } from "@/components/providers/language-context"
+import { Chars } from "@/components/ui/split-chars"
 import type { Report } from "@/lib/types"
 
 if (typeof window !== "undefined") {
@@ -24,23 +25,6 @@ const pageSrc = (slug: string, lang: string, page: number) => `/reports/${slug}/
 
 // Deterministic jitter so server and client render the same "messy desk".
 const jitter = (i: number, salt: number) => (((i * 7919 + salt * 104729) % 1000) / 1000) * 2 - 1
-
-function Chars({ text, className }: { text: string; className: string }) {
-  return (
-    <>
-      {text.split(" ").map((word, wi, words) => (
-        <span key={wi} className="inline-block whitespace-nowrap" aria-hidden="true">
-          {Array.from(word).map((c, ci) => (
-            <span key={ci} className={className}>
-              {c}
-            </span>
-          ))}
-          {wi < words.length - 1 && <span className={className}>&nbsp;</span>}
-        </span>
-      ))}
-    </>
-  )
-}
 
 function RollingValue({ value, seed }: { value: string; seed: number }) {
   return (
@@ -83,21 +67,27 @@ export function ReportsSection() {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       section.dataset.rp = "live"
+      const refreshRaf = requestAnimationFrame(() => ScrollTrigger.refresh())
       const q = gsap.utils.selector(section)
       const sheets = q<HTMLElement>(".rp-sheet")
       const n = sheets.length
       const mid = (n - 1) / 2
 
-      const fan = () => {
-        const w = sheets[0]?.offsetWidth || 200
-        const spread = Math.min(w * 0.62, (window.innerWidth - w * 1.5 - 40) / (n - 1))
-        // Normalised so the arc keeps the same curvature whatever the deck size.
-        const t = (i: number) => (i - mid) / mid
-        return {
-          x: (i: number) => (i - mid) * spread,
-          y: (i: number) => t(i) ** 2 * w * 0.45,
-          rotation: (i: number) => t(i) * 16,
-        }
+      let sheetW = 200
+      let spread = 124
+      const measureFan = () => {
+        sheetW = sheets[0]?.offsetWidth || 200
+        spread = Math.min(sheetW * 0.62, (window.innerWidth - sheetW * 1.5 - 40) / (n - 1))
+      }
+      measureFan()
+      ScrollTrigger.addEventListener("refreshInit", measureFan)
+
+      // Normalised so the arc keeps the same curvature whatever the deck size.
+      const t = (i: number) => (i - mid) / mid
+      const fan = {
+        x: (i: number) => (i - mid) * spread,
+        y: (i: number) => t(i) ** 2 * sheetW * 0.45,
+        rotation: (i: number) => t(i) * 16,
       }
 
       // The deal: pages lie flat in the dark, rise into the light, then fan out.
@@ -139,7 +129,7 @@ export function ReportsSection() {
         .fromTo(q(".rp-shade"), { opacity: 0.85 }, { opacity: 0, duration: 0.45, stagger: 0.02 }, 0.05)
         .fromTo(q(".rp-head-char"), { "--wght": 100 }, { "--wght": 400, duration: 0.6, stagger: 0.03 }, 0)
         .fromTo(q(".rp-intro"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.25 }, 0.3)
-        .to(sheets, { ...fan(), duration: 0.4, stagger: { each: 0.015, from: "center" }, ease: "power2.inOut" }, 0.5)
+        .to(sheets, { ...fan, duration: 0.4, stagger: { each: 0.015, from: "center" }, ease: "power2.inOut" }, 0.5)
         .to({}, { duration: 0.15 })
 
       // Index rows: the seam sweeps each row and the ink follows it.
@@ -173,6 +163,8 @@ export function ReportsSection() {
       })
 
       return () => {
+        cancelAnimationFrame(refreshRaf)
+        ScrollTrigger.removeEventListener("refreshInit", measureFan)
         delete section.dataset.rp
       }
     })

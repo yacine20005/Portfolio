@@ -83,7 +83,7 @@ export function AboutSection() {
         if (!motion) return
 
         // Geometry of the dive, re-measured on every refresh (resize, fonts, language).
-        const geo = { x: 0, y: 0, rx: 1, ry: 1, scale: 30, overflow: 0 }
+        const geo = { x: 0, y: 0, rx: 1, ry: 1, scale: 30, overflow: 0, innerX: 0, innerY: 0 }
 
         const measure = () => {
           const fs = parseFloat(getComputedStyle(title).fontSize)
@@ -112,6 +112,8 @@ export function AboutSection() {
             ...corners.map(([cx, cy]) => Math.hypot((cx - geo.x) / geo.rx, (cy - geo.y) / geo.ry))
           ) * 1.08
           geo.overflow = Math.max(0, inner.offsetHeight - h)
+          geo.innerX = inner.offsetLeft
+          geo.innerY = inner.offsetTop
         }
 
         // Pin layout: the text layer sits behind the title, hidden inside the "o".
@@ -132,7 +134,7 @@ export function AboutSection() {
             layer.style.clipPath = `ellipse(${geo.rx * s}px ${geo.ry * s}px at ${geo.x}px ${geo.y}px)`
           }
           inner.style.transform = `translateY(${-geo.overflow * read.p}px) scale(${1.35 - 0.35 * dive.p})`
-          inner.style.transformOrigin = `${geo.x - inner.offsetLeft}px ${geo.y - inner.offsetTop}px`
+          inner.style.transformOrigin = `${geo.x - geo.innerX}px ${geo.y - geo.innerY}px`
           // The door's neighbours fade once they are off-camera, sparing the rasteriser.
           title.style.visibility = dive.p >= 1 ? "hidden" : ""
         }

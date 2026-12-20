@@ -113,9 +113,13 @@ html.lenis body {
 .lenis-stopped,
 .lenis-stopped body {
   overflow: hidden !important;
-  height: 100dvh !important;
   touch-action: none;
   overscroll-behavior: none;
+}
+
+.preloader-lock,
+.preloader-lock body {
+  height: 100dvh !important;
 }
 
 /* Covers the page between first paint and the preloader mounting. */
@@ -696,7 +700,8 @@ html.tr-boot body::after {
   right: 40px;
   bottom: 28px;
   transform-origin: 50% 50%;
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
   box-shadow: 0 40px 140px rgb(0 0 0 / 0.7);
   will-change: transform;
 }

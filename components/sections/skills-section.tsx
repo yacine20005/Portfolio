@@ -23,6 +23,11 @@ interface Row {
   centers: number[]
   wght: number[]
   alpha: number[]
+  lastWght: string[]
+  lastAlpha: string[]
+  lastTransform: string[]
+  lastPath: string
+  stageW: number
   setW: number
   fontPx: number
   x: number
@@ -49,6 +54,7 @@ export function SkillsSection() {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       section.dataset.sk = "live"
+      const refreshRaf = requestAnimationFrame(() => ScrollTrigger.refresh())
 
       const q = gsap.utils.selector(section)
       const rows: Row[] = q<HTMLElement>(".sk-stage").map((stage, i) => ({
@@ -59,6 +65,11 @@ export function SkillsSection() {
         centers: [],
         wght: [],
         alpha: [],
+        lastWght: [],
+        lastAlpha: [],
+        lastTransform: [],
+        lastPath: "",
+        stageW: 0,
         setW: 1,
         fontPx: 64,
         x: Math.random() * 400,
@@ -75,12 +86,16 @@ export function SkillsSection() {
       const measure = () => {
         rows.forEach((r) => {
           const sets = r.track.querySelectorAll<HTMLElement>(".sk-set")
+          r.stageW = r.stage.clientWidth
           r.setW = Math.max(1, sets[1].offsetLeft - sets[0].offsetLeft)
           r.centers = r.words.map((w) => w.offsetLeft + w.offsetWidth / 2)
           r.fontPx = parseFloat(getComputedStyle(r.track).fontSize) || 64
           if (r.wght.length !== r.words.length) {
             r.wght = r.words.map(() => REST_WGHT)
             r.alpha = r.words.map(() => 0.62)
+            r.lastWght = r.words.map(() => "")
+            r.lastAlpha = r.words.map(() => "")
+            r.lastTransform = r.words.map(() => "")
           }
         })
       }
@@ -125,10 +140,10 @@ export function SkillsSection() {
         }
       )
 
-      function pluck(r: Row, x: number, amp: number) {
+      function pluck(r: Row, x: number, amp: number, width = r.stageW || r.stage.clientWidth) {
         const current = r.pluckAmp * Math.exp(-r.pluckT * 3.2)
         if (Math.abs(amp) < Math.abs(current) * 0.8) return
-        r.pluckX = Math.min(Math.max(x, 40), r.stage.clientWidth - 40)
+        r.pluckX = Math.min(Math.max(x, 40), width - 40)
         r.pluckAmp = amp
         r.pluckT = 0
       }
@@ -186,6 +201,8 @@ export function SkillsSection() {
         if (Math.abs(vel) > 30) scrollSign = Math.sign(vel)
 
         const sb = section.getBoundingClientRect()
+        const rects = rows.map((r) => r.stage.getBoundingClientRect())
+
         const live = (pointer.mouse || !!drag) && pointer.y >= sb.top && pointer.y <= sb.bottom
         if (live !== wasMouse) rows.forEach((r) => (r.prevSide = 0))
         wasMouse = live
@@ -199,10 +216,11 @@ export function SkillsSection() {
         const base = gsap.utils.clamp(34, 80, vw * 0.042)
         const sigX = Math.max(150, vw * 0.15)
 
-        rows.forEach((r) => {
-          const b = r.stage.getBoundingClientRect()
+        rows.forEach((r, rowIndex) => {
+          const b = rects[rowIndex]
           if (b.bottom < -200 || b.top > vh + 200) return
           const W = b.width
+          r.stageW = W
           const seam = b.bottom
 
           // Pluck when the pointer (or the screen's reading line) crosses the string.
@@ -211,7 +229,7 @@ export function SkillsSection() {
             const rel = r.prevSeam - seam
             const push = live ? side : -Math.sign(rel || 1)
             const strength = gsap.utils.clamp(r.fontPx * 0.08, r.fontPx * 0.3, Math.abs(live ? r.fontPx * 0.24 : rel * 2.2))
-            pluck(r, live ? px - b.left : W * (0.25 + Math.random() * 0.5), strength * push)
+            pluck(r, live ? px - b.left : W * (0.25 + Math.random() * 0.5), strength * push, W)
           }
           r.prevSide = side
           r.prevSeam = seam
@@ -235,7 +253,11 @@ export function SkillsSection() {
             else d = env * Math.cos(r.pluckT * Math.PI * 2 * 5.2)
           }
           const pX = r.pluckX
-          r.path.setAttribute("d", d ? `M0 0.5 L${pX.toFixed(1)} ${(0.5 + d).toFixed(2)} L${W.toFixed(1)} 0.5` : `M0 0.5 L${W.toFixed(1)} 0.5`)
+          const nextPath = d ? `M0 0.5 L${pX.toFixed(1)} ${(0.5 + d).toFixed(2)} L${W.toFixed(1)} 0.5` : `M0 0.5 L${W.toFixed(1)} 0.5`
+          if (nextPath !== r.lastPath) {
+            r.lastPath = nextPath
+            r.path.setAttribute("d", nextPath)
+          }
 
           const dy = lens.y - (b.top + b.height * 0.5)
           const fy = Math.exp(-(dy * dy) / (2 * (b.height * 0.85) ** 2))
@@ -250,9 +272,21 @@ export function SkillsSection() {
             const lx = cx - b.left
             const shape = d ? Math.max(0, lx < pX ? lx / pX : (W - lx) / (W - pX)) : 0
             const el = r.words[i]
-            el.style.setProperty("--wght", r.wght[i].toFixed(0))
-            el.style.opacity = r.alpha[i].toFixed(3)
-            el.style.transform = shape ? `translate3d(0,${(d * shape).toFixed(2)}px,0)` : ""
+            const nextWght = r.wght[i].toFixed(0)
+            if (nextWght !== r.lastWght[i]) {
+              r.lastWght[i] = nextWght
+              el.style.setProperty("--wght", nextWght)
+            }
+            const nextAlpha = r.alpha[i].toFixed(3)
+            if (nextAlpha !== r.lastAlpha[i]) {
+              r.lastAlpha[i] = nextAlpha
+              el.style.opacity = nextAlpha
+            }
+            const nextTransform = shape ? `translate3d(0,${(d * shape).toFixed(2)}px,0)` : ""
+            if (nextTransform !== r.lastTransform[i]) {
+              r.lastTransform[i] = nextTransform
+              el.style.transform = nextTransform
+            }
           }
         })
       }
@@ -274,6 +308,7 @@ export function SkillsSection() {
       io.observe(section)
 
       return () => {
+        cancelAnimationFrame(refreshRaf)
         io.disconnect()
         ro.disconnect()
         gsap.ticker.remove(tick)

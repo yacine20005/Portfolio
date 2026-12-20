@@ -16,7 +16,10 @@ export function useProjectLinkTransition() {
   // Back from a project: once the pinned sections are rebuilt, land on the same panel.
   useEffect(() => {
     const point = peekReturnPoint()
-    if (!point) return
+    if (!point) {
+      clearReturnPoint()
+      return
+    }
     const root = document.documentElement
     let userMoved = false
     let pending = 0
@@ -67,6 +70,7 @@ export function useProjectLinkTransition() {
       if (!panel || !href) return
 
       e.preventDefault()
+      link.blur()
       router.prefetch(href)
       rememberReturnPoint(panel.closest("section"))
       const titleEl = panel.querySelector<HTMLElement>("h3")

@@ -65,12 +65,23 @@ export function ShaderAnimation({ color = [1.0, 1.0, 1.0] }: { color?: [number, 
 
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER)
     const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER)
-    const program = gl.createProgram()
-    if (!vs || !fs || !program) return
+    const program = vs && fs ? gl.createProgram() : null
+    if (!vs || !fs || !program) {
+      if (vs) gl.deleteShader(vs)
+      if (fs) gl.deleteShader(fs)
+      if (program) gl.deleteProgram(program)
+      return
+    }
 
     gl.attachShader(program, vs)
     gl.attachShader(program, fs)
     gl.linkProgram(program)
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program)
+      gl.deleteShader(vs)
+      gl.deleteShader(fs)
+      return
+    }
     gl.useProgram(program)
 
     const buffer = gl.createBuffer()
@@ -90,48 +101,76 @@ export function ShaderAnimation({ color = [1.0, 1.0, 1.0] }: { color?: [number, 
     const colorLoc = gl.getUniformLocation(program, "uColor")
     gl.uniform3f(colorLoc, color[0], color[1], color[2])
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let time = 1.0
+    let lastTime = performance.now()
     let rafId: number | null = null
     let isVisible = true
+    let contextLost = false
 
-    const onResize = () => {
-      const dpr = window.devicePixelRatio || 1
-      const rect = canvas.getBoundingClientRect()
-      canvas.width = rect.width * dpr
-      canvas.height = rect.height * dpr
-      gl.viewport(0, 0, canvas.width, canvas.height)
-      gl.uniform2f(resLoc, canvas.width, canvas.height)
+    const drawFrame = () => {
+      gl.uniform1f(timeLoc, time)
+      gl.drawArrays(gl.TRIANGLES, 0, 6)
     }
 
-    const render = () => {
-      if (!isVisible) {
+    const onResize = () => {
+      if (contextLost) return
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const rect = canvas.getBoundingClientRect()
+      canvas.width = Math.round(rect.width * dpr)
+      canvas.height = Math.round(rect.height * dpr)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.uniform2f(resLoc, canvas.width, canvas.height)
+      if (reducedMotion) drawFrame()
+    }
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault()
+      contextLost = true
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId)
+        rafId = null
+      }
+    }
+
+    const render = (now: number) => {
+      if (!isVisible || contextLost) {
         rafId = null
         return
       }
-      time += 0.05
-      gl.uniform1f(timeLoc, time)
-      gl.drawArrays(gl.TRIANGLES, 0, 6)
+      const dt = Math.max(0, Math.min((now - lastTime) / 16.6667, 3))
+      lastTime = now
+      time += 0.05 * dt
+      drawFrame()
       rafId = requestAnimationFrame(render)
     }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting
-        if (isVisible && rafId === null) {
-          rafId = requestAnimationFrame(render)
-        }
-      },
-      { threshold: 0 }
-    )
+    let observer: IntersectionObserver | null = null
 
-    onResize()
-    observer.observe(canvas)
+    canvas.addEventListener("webglcontextlost", onContextLost)
     window.addEventListener("resize", onResize)
-    rafId = requestAnimationFrame(render)
+    onResize()
+
+    if (!reducedMotion) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting
+          if (isVisible && !contextLost && rafId === null) {
+            lastTime = performance.now()
+            rafId = requestAnimationFrame(render)
+          }
+        },
+        { threshold: 0 }
+      )
+      observer.observe(canvas)
+      lastTime = performance.now()
+      rafId = requestAnimationFrame(render)
+    }
 
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       window.removeEventListener("resize", onResize)
+      canvas.removeEventListener("webglcontextlost", onContextLost)
       if (rafId !== null) cancelAnimationFrame(rafId)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)

@@ -5,6 +5,7 @@ import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { ArrowUpRight } from "lucide-react"
 import { useLanguage } from "@/components/providers/language-context"
+import { Chars } from "@/components/ui/split-chars"
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger)
@@ -18,23 +19,6 @@ const START_SCALE = 0.36
 const END_SCALE = 0.5
 
 const domainOf = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "")
-
-function Chars({ text, className }: { text: string; className: string }) {
-  return (
-    <>
-      {text.split(" ").map((word, wi, words) => (
-        <span key={wi} className="inline-block whitespace-nowrap" aria-hidden="true">
-          {Array.from(word).map((c, ci) => (
-            <span key={ci} className={className}>
-              {c}
-            </span>
-          ))}
-          {wi < words.length - 1 && <span className={className}>&nbsp;</span>}
-        </span>
-      ))}
-    </>
-  )
-}
 
 export function WebsitesSection() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -67,7 +51,8 @@ export function WebsitesSection() {
 
     mm.add(LIVE_QUERY, () => {
       section.dataset.ws = "live"
-      ScrollTrigger.refresh()
+      const refreshRaf = requestAnimationFrame(() => ScrollTrigger.refresh())
+      const cleanups: Array<() => void> = []
 
       section.querySelectorAll<HTMLElement>(".ws-scene").forEach((scene) => {
         const q = gsap.utils.selector(scene)
@@ -82,7 +67,7 @@ export function WebsitesSection() {
 
         gsap.set(urlChars, { autoAlpha: 0 })
         gsap.set(q(".ws-info-char"), { yPercent: 110, "--wght": 100 })
-        gsap.set(q(".ws-fade"), { autoAlpha: 0, y: 18 })
+        gsap.set(q(".ws-fade"), { opacity: 0, y: 18, pointerEvents: "none" })
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
@@ -104,8 +89,8 @@ export function WebsitesSection() {
         )
           .fromTo(
             win,
-            { scale: START_SCALE, y: () => window.innerHeight * 0.55, autoAlpha: 0, borderRadius: 36 },
-            { y: startY, autoAlpha: 1, duration: 1, ease: "power2.out", immediateRender: true },
+            { scale: START_SCALE, y: () => window.innerHeight * 0.55, opacity: 0, pointerEvents: "none", borderRadius: 36 },
+            { y: startY, opacity: 1, pointerEvents: "auto", duration: 1, ease: "power2.out", immediateRender: true },
             0.1,
           )
           // 2. it opens to (almost) the whole screen; the name sinks behind it
@@ -119,19 +104,38 @@ export function WebsitesSection() {
           .to(shot, { y: 0, duration: 1.1, ease: "power2.inOut" }, 5.6)
           .to(win, { scale: END_SCALE, x: endX, borderRadius: 22, duration: 1.1, ease: "power2.inOut" }, 5.6)
           .to(q(".ws-info-char"), { yPercent: 0, "--wght": 300, duration: 0.7, stagger: 0.02, ease: "power3.out" }, 6.2)
-          .to(q(".ws-fade"), { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.12, ease: "power2.out" }, 6.45)
+          .to(q(".ws-fade"), { opacity: 1, y: 0, pointerEvents: "auto", duration: 0.6, stagger: 0.12, ease: "power2.out" }, 6.45)
           .to({}, { duration: 0.6 })
 
+        // Keyboard users tabbing into the window or CTA are scrolled to when it is visible.
+        const onFocusIn = (e: FocusEvent) => {
+          const st = tl.scrollTrigger
+          if (!st) return
+          const target = e.target as HTMLElement
+          const targetTime = target.closest(".ws-info") ? tl.duration() - 0.3 : 2.4
+          const y = st.start + (targetTime / tl.duration()) * (st.end - st.start)
+          if (Math.abs(window.scrollY - y) > 4) window.scrollTo({ top: y })
+        }
+        scene.addEventListener("focusin", onFocusIn)
+        cleanups.push(() => scene.removeEventListener("focusin", onFocusIn))
+
         // The image size is only known once decoded.
-        if (!shot.complete) shot.addEventListener("load", () => ScrollTrigger.refresh(), { once: true })
+        if (!shot.complete) {
+          const onLoad = () => ScrollTrigger.refresh()
+          shot.addEventListener("load", onLoad, { once: true })
+          cleanups.push(() => shot.removeEventListener("load", onLoad))
+        }
       })
 
       return () => {
+        cancelAnimationFrame(refreshRaf)
+        cleanups.forEach((fn) => fn())
         delete section.dataset.ws
       }
     })
 
     mm.add(STATIC_QUERY, () => {
+      const cleanups: Array<() => void> = []
       section.querySelectorAll<HTMLElement>(".ws-scene").forEach((scene) => {
         const q = gsap.utils.selector(scene)
         const view = q(".ws-view")[0] as HTMLElement
@@ -157,8 +161,16 @@ export function WebsitesSection() {
             scrollTrigger: { trigger: q(".ws-info")[0], start: "top 85%", toggleActions: "play none none reverse" },
           },
         )
-        if (!shot.complete) shot.addEventListener("load", () => ScrollTrigger.refresh(), { once: true })
+        if (!shot.complete) {
+          const onLoad = () => ScrollTrigger.refresh()
+          shot.addEventListener("load", onLoad, { once: true })
+          cleanups.push(() => shot.removeEventListener("load", onLoad))
+        }
       })
+
+      return () => {
+        cleanups.forEach((fn) => fn())
+      }
     })
 
     return () => mm.revert()

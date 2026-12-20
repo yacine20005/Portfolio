@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useRef, useState } from "react"
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { gsap } from "gsap"
 
@@ -45,6 +45,16 @@ export function CustomCursor() {
     }
   }, [isVisible])
 
+  useLayoutEffect(() => {
+    if (!isVisible) return
+    if (dotRef.current) {
+      dotRef.current.style.transform = `translate3d(${dotCoords.current.x}px, ${dotCoords.current.y}px, 0)`
+    }
+    if (ringRef.current) {
+      ringRef.current.style.transform = `translate3d(${ringCoords.current.x}px, ${ringCoords.current.y}px, 0)`
+    }
+  }, [isVisible])
+
   useEffect(() => {
     if (typeof window === "undefined") return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
@@ -61,35 +71,38 @@ export function CustomCursor() {
       dotCoords.current.y += (mouseRef.current.y - dotCoords.current.y) * 0.3
 
       if (dotRef.current) {
-        dotRef.current.style.left = `${dotCoords.current.x}px`
-        dotRef.current.style.top = `${dotCoords.current.y}px`
+        dotRef.current.style.transform = `translate3d(${dotCoords.current.x}px, ${dotCoords.current.y}px, 0)`
       }
+
+      let ringTargetX = mouseRef.current.x
+      let ringTargetY = mouseRef.current.y
+      let magneticMoving = false
 
       if (magneticElRef.current) {
         if (!magneticElRef.current.isConnected) {
           magneticElRef.current = null
         } else {
           const rect = magneticElRef.current.getBoundingClientRect()
-          const targetX = rect.left + rect.width / 2
-          const targetY = rect.top + rect.height / 2
-          ringCoords.current.x += (targetX - ringCoords.current.x) * 0.2
-          ringCoords.current.y += (targetY - ringCoords.current.y) * 0.2
+          ringTargetX = rect.left + rect.width / 2
+          ringTargetY = rect.top + rect.height / 2
+          ringCoords.current.x += (ringTargetX - ringCoords.current.x) * 0.2
+          ringCoords.current.y += (ringTargetY - ringCoords.current.y) * 0.2
+          magneticMoving = gsap.isTweening(magneticElRef.current)
         }
       }
 
       if (!magneticElRef.current) {
-        ringCoords.current.x += (mouseRef.current.x - ringCoords.current.x) * 0.12
-        ringCoords.current.y += (mouseRef.current.y - ringCoords.current.y) * 0.12
+        ringCoords.current.x += (ringTargetX - ringCoords.current.x) * 0.12
+        ringCoords.current.y += (ringTargetY - ringCoords.current.y) * 0.12
       }
 
       if (ringRef.current) {
-        ringRef.current.style.left = `${ringCoords.current.x}px`
-        ringRef.current.style.top = `${ringCoords.current.y}px`
+        ringRef.current.style.transform = `translate3d(${ringCoords.current.x}px, ${ringCoords.current.y}px, 0)`
       }
 
       const settled =
-        !magneticElRef.current &&
-        Math.hypot(mouseRef.current.x - ringCoords.current.x, mouseRef.current.y - ringCoords.current.y) < 0.1 &&
+        !magneticMoving &&
+        Math.hypot(ringTargetX - ringCoords.current.x, ringTargetY - ringCoords.current.y) < 0.1 &&
         Math.hypot(mouseRef.current.x - dotCoords.current.x, mouseRef.current.y - dotCoords.current.y) < 0.1
 
       rafId = settled ? null : requestAnimationFrame(updateCoordinates)
@@ -114,6 +127,10 @@ export function CustomCursor() {
       mouseRef.current.y = e.clientY
 
       if (!isVisibleRef.current) {
+        dotCoords.current.x = e.clientX
+        dotCoords.current.y = e.clientY
+        ringCoords.current.x = e.clientX
+        ringCoords.current.y = e.clientY
         isVisibleRef.current = true
         setIsVisible(true)
       }
@@ -131,6 +148,7 @@ export function CustomCursor() {
           y: deltaY * 0.35,
           duration: 0.3,
           ease: "power2.out",
+          overwrite: "auto",
         })
       }
     }
@@ -150,12 +168,14 @@ export function CustomCursor() {
       const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
       if (!inside) {
         if (magneticElRef.current) {
-          gsap.to(magneticElRef.current, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" })
+          gsap.to(magneticElRef.current, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)", overwrite: "auto" })
           magneticElRef.current = null
         }
         hoveredElRef.current = null
         setIsHovered(false)
         setRingStyle(DEFAULT_RING_STYLE)
+        startLoop()
+      } else if (magneticElRef.current) {
         startLoop()
       }
     }
@@ -208,7 +228,7 @@ export function CustomCursor() {
       setIsHovered(false)
 
       if (magneticElRef.current === target) {
-        gsap.to(target, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" })
+        gsap.to(target, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)", overwrite: "auto" })
         magneticElRef.current = null
       }
 
@@ -219,7 +239,7 @@ export function CustomCursor() {
     window.addEventListener("pointermove", handlePointerMove)
     window.addEventListener("mousedown", handleMouseDown)
     window.addEventListener("mouseup", handleMouseUp)
-    window.addEventListener("pointerleave", handleMouseLeaveWindow)
+    document.documentElement.addEventListener("pointerleave", handleMouseLeaveWindow)
     window.addEventListener("scroll", handleScroll, { passive: true, capture: true })
     document.addEventListener("mouseover", handleMouseOver)
     document.addEventListener("mouseout", handleMouseOut)
@@ -228,7 +248,7 @@ export function CustomCursor() {
       window.removeEventListener("pointermove", handlePointerMove)
       window.removeEventListener("mousedown", handleMouseDown)
       window.removeEventListener("mouseup", handleMouseUp)
-      window.removeEventListener("pointerleave", handleMouseLeaveWindow)
+      document.documentElement.removeEventListener("pointerleave", handleMouseLeaveWindow)
       window.removeEventListener("scroll", handleScroll, { capture: true })
       document.removeEventListener("mouseover", handleMouseOver)
       document.removeEventListener("mouseout", handleMouseOut)
@@ -242,25 +262,33 @@ export function CustomCursor() {
     <>
       <div
         ref={dotRef}
-        className="fixed pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 rounded-full bg-paper mix-blend-difference transition-transform duration-200"
-        style={{
-          width: isClicking ? "4px" : "6px",
-          height: isClicking ? "4px" : "6px",
-          transform: `translate(-50%, -50%) scale(${isHovered ? 1.5 : 1})`,
-        }}
-      />
+        className="fixed top-0 left-0 pointer-events-none z-[9999] mix-blend-difference will-change-transform"
+      >
+        <div
+          className="rounded-full bg-paper transition-transform duration-200"
+          style={{
+            width: isClicking ? "4px" : "6px",
+            height: isClicking ? "4px" : "6px",
+            transform: `translate(-50%, -50%) scale(${isHovered ? 1.5 : 1})`,
+          }}
+        />
+      </div>
       <div
         ref={ringRef}
-        className="fixed pointer-events-none z-[9998] -translate-x-1/2 -translate-y-1/2 border transition-[width,height,border-radius,border-color,background-color] duration-300 ease-out"
-        style={{
-          width: `${ringStyle.width}px`,
-          height: `${ringStyle.height}px`,
-          borderRadius: ringStyle.borderRadius,
-          borderColor: ringStyle.borderColor,
-          backgroundColor: ringStyle.backgroundColor,
-          transform: `translate(-50%, -50%) scale(${isClicking ? 0.85 : 1})`,
-        }}
-      />
+        className="fixed top-0 left-0 pointer-events-none z-[9998] will-change-transform"
+      >
+        <div
+          className="border transition-[width,height,border-radius,border-color,background-color] duration-300 ease-out"
+          style={{
+            width: `${ringStyle.width}px`,
+            height: `${ringStyle.height}px`,
+            borderRadius: ringStyle.borderRadius,
+            borderColor: ringStyle.borderColor,
+            backgroundColor: ringStyle.backgroundColor,
+            transform: `translate(-50%, -50%) scale(${isClicking ? 0.85 : 1})`,
+          }}
+        />
+      </div>
     </>
   )
 }

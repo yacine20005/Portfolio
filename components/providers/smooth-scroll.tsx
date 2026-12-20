@@ -7,6 +7,7 @@ import Lenis from "lenis"
 function scrollElementIntoView(targetElement: HTMLElement, lenis: Lenis | null, immediate = false) {
   const headerHeight = document.querySelector("header")?.offsetHeight || 0
   if (lenis) {
+    lenis.resize()
     lenis.scrollTo(targetElement, {
       offset: -headerHeight - 16,
       immediate,
@@ -22,6 +23,7 @@ function scrollElementIntoView(targetElement: HTMLElement, lenis: Lenis | null, 
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null)
+  const scrollTriggerRef = useRef<typeof import("gsap/ScrollTrigger").ScrollTrigger | null>(null)
   const pathname = usePathname()
 
   useEffect(() => {
@@ -29,8 +31,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     let rafId: number | null = null
-    let scrollTriggerInstance: { update: () => void } | null = null
     let cancelled = false
+
+    const initiallyStopped = document.documentElement.classList.contains("lenis-stopped")
 
     const lenis = new Lenis({
       duration: 1.2,
@@ -42,6 +45,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       touchMultiplier: 1.5,
     })
 
+    if (initiallyStopped) {
+      lenis.stop()
+    }
+
     lenisRef.current = lenis
 
     function raf(time: number) {
@@ -51,14 +58,19 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     rafId = requestAnimationFrame(raf)
 
+    const onScrollTriggerRefresh = () => {
+      lenis.resize()
+    }
+
     import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
       if (cancelled) return
       ScrollTrigger.config({ ignoreMobileResize: true })
-      scrollTriggerInstance = ScrollTrigger
+      scrollTriggerRef.current = ScrollTrigger
+      ScrollTrigger.addEventListener("refresh", onScrollTriggerRefresh)
     })
 
     lenis.on("scroll", () => {
-      scrollTriggerInstance?.update()
+      scrollTriggerRef.current?.update()
     })
 
     const observer = new MutationObserver(() => {
@@ -74,12 +86,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       attributeFilter: ["class"],
     })
 
-    if (document.documentElement.classList.contains("lenis-stopped")) {
-      lenis.stop()
-    }
-
     return () => {
       cancelled = true
+      scrollTriggerRef.current?.removeEventListener("refresh", onScrollTriggerRefresh)
+      scrollTriggerRef.current = null
       observer.disconnect()
       lenis.destroy()
       lenisRef.current = null
@@ -88,6 +98,35 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   }, [])
 
   useEffect(() => {
+    lenisRef.current?.resize()
+
+    let pollInterval: ReturnType<typeof setInterval> | null = null
+    let settleTimer: ReturnType<typeof setTimeout> | null = null
+    let finalizeTimer: ReturnType<typeof setTimeout> | null = null
+    let activeRefreshCb: (() => void) | null = null
+    let stopFollowListeners: (() => void) | null = null
+
+    const clearPending = () => {
+      if (pollInterval !== null) {
+        clearInterval(pollInterval)
+        pollInterval = null
+      }
+      if (settleTimer !== null) {
+        clearTimeout(settleTimer)
+        settleTimer = null
+      }
+      if (finalizeTimer !== null) {
+        clearTimeout(finalizeTimer)
+        finalizeTimer = null
+      }
+      if (activeRefreshCb) {
+        scrollTriggerRef.current?.removeEventListener("refresh", activeRefreshCb)
+        activeRefreshCb = null
+      }
+      stopFollowListeners?.()
+      stopFollowListeners = null
+    }
+
     const handleAnchorClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]')
       if (!anchor) return
@@ -101,31 +140,75 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       window.history.replaceState(null, "", window.location.pathname)
     }
 
+    const followHashTarget = (targetId: string) => {
+      let userInteracted = false
+      const onUserInteract = () => {
+        userInteracted = true
+        clearPending()
+      }
+      window.addEventListener("wheel", onUserInteract, { passive: true })
+      window.addEventListener("touchstart", onUserInteract, { passive: true })
+      window.addEventListener("keydown", onUserInteract)
+      stopFollowListeners = () => {
+        window.removeEventListener("wheel", onUserInteract)
+        window.removeEventListener("touchstart", onUserInteract)
+        window.removeEventListener("keydown", onUserInteract)
+      }
+
+      const align = () => {
+        if (userInteracted) return
+        const el = document.getElementById(targetId)
+        if (!el) return
+        scrollElementIntoView(el, lenisRef.current, false)
+      }
+
+      scrollTriggerRef.current?.refresh()
+      align()
+
+      activeRefreshCb = align
+      scrollTriggerRef.current?.addEventListener("refresh", activeRefreshCb)
+
+      settleTimer = setTimeout(() => {
+        if (scrollTriggerRef.current) {
+          scrollTriggerRef.current.refresh()
+        } else {
+          align()
+        }
+      }, 350)
+
+      finalizeTimer = setTimeout(() => {
+        if (!userInteracted && window.location.hash === `#${targetId}`) {
+          window.history.replaceState(null, "", window.location.pathname)
+        }
+        clearPending()
+      }, 900)
+    }
+
     const scrollToHashTarget = () => {
       const hash = window.location.hash
       if (!hash) return
 
+      clearPending()
       const targetId = hash.slice(1)
+
+      if (document.getElementById(targetId)) {
+        followHashTarget(targetId)
+        return
+      }
+
       let attempts = 0
-
-      const performScroll = () => {
-        const targetElement = document.getElementById(targetId)
-        if (!targetElement) return false
-        scrollElementIntoView(targetElement, lenisRef.current, false)
-        window.history.replaceState(null, "", window.location.pathname)
-        return true
-      }
-
-      if (!performScroll()) {
-        const interval = setInterval(() => {
-          attempts++
-          if (performScroll() || attempts > 30) {
-            clearInterval(interval)
+      pollInterval = setInterval(() => {
+        attempts++
+        if (document.getElementById(targetId)) {
+          if (pollInterval !== null) {
+            clearInterval(pollInterval)
+            pollInterval = null
           }
-        }, 50)
-      } else {
-        setTimeout(performScroll, 300)
-      }
+          followHashTarget(targetId)
+        } else if (attempts > 40) {
+          clearPending()
+        }
+      }, 50)
     }
 
     const timeoutId = setTimeout(scrollToHashTarget, 100)
@@ -134,6 +217,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     return () => {
       clearTimeout(timeoutId)
+      clearPending()
       document.removeEventListener("click", handleAnchorClick)
       window.removeEventListener("hashchange", scrollToHashTarget)
     }

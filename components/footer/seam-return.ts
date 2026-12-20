@@ -33,14 +33,22 @@ export function playSeamReturn(onCovered: () => void) {
   gsap.set(bottomHalf, { yPercent: 101 })
   gsap.set(seam, { scaleX: 0 })
 
-  gsap
-    .timeline({
-      onComplete: () => {
-        root.remove()
-        running = false
-      },
-    })
-    .to(seam, { scaleX: 1, duration: 0.6, ease: "expo.inOut" })
+  const onPopState = () => {
+    tl.kill()
+    cleanup()
+  }
+
+  const cleanup = () => {
+    window.removeEventListener("popstate", onPopState)
+    root.remove()
+    html.classList.remove("lenis-stopped")
+    running = false
+  }
+
+  const tl = gsap.timeline({ onComplete: cleanup })
+  window.addEventListener("popstate", onPopState)
+
+  tl.to(seam, { scaleX: 1, duration: 0.6, ease: "expo.inOut" })
     .to(topHalf, { yPercent: 0, duration: 0.75, ease: "expo.inOut" }, 0.2)
     .to(bottomHalf, { yPercent: 0, duration: 0.75, ease: "expo.inOut" }, 0.2)
     .add(() => {

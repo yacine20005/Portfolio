@@ -80,7 +80,10 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
   }, [mounted])
 
   useLayoutEffect(() => {
-    if (window.location.hash) {
+    if (
+      window.location.hash ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       document.documentElement.classList.remove("preloader-lock", "lenis-stopped")
       return
     }
@@ -131,6 +134,9 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
       window.removeEventListener("touchmove", preventScroll, { capture: true })
       window.removeEventListener("keydown", preventScrollKeys, { capture: true })
       document.documentElement.classList.remove("preloader-lock", "lenis-stopped")
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "auto"
+      }
     }
   }, [])
 
@@ -176,6 +182,9 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
           document.documentElement.scrollTop = 0
           document.body.scrollTop = 0
           document.documentElement.classList.remove("preloader-lock", "lenis-stopped")
+          if ("scrollRestoration" in window.history) {
+            window.history.scrollRestoration = "auto"
+          }
           onCompleteRef.current()
         },
       })
@@ -238,6 +247,9 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
       clearInterval(scrollInterval)
       clearTimeout(scrollTimeout)
       document.documentElement.classList.remove("preloader-lock", "lenis-stopped")
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "auto"
+      }
     }
   }, [mounted])
 

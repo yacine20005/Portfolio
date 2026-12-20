@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useLanguage } from "@/components/providers/language-context"
+import { Chars } from "@/components/ui/split-chars"
 import type { Experience } from "@/lib/types"
 
 if (typeof window !== "undefined") {
@@ -22,23 +23,6 @@ const TAIL_MONTHS = 7
 const toMonths = (ym: string) => {
   const [y, m] = ym.split("-").map(Number)
   return y * 12 + (m - 1)
-}
-
-function Chars({ text, className }: { text: string; className: string }) {
-  return (
-    <>
-      {text.split(" ").map((word, wi, words) => (
-        <span key={wi} className="inline-block whitespace-nowrap" aria-hidden="true">
-          {Array.from(word).map((c, ci) => (
-            <span key={ci} className={className}>
-              {c}
-            </span>
-          ))}
-          {wi < words.length - 1 && <span className={className}>&nbsp;</span>}
-        </span>
-      ))}
-    </>
-  )
 }
 
 interface Track {
@@ -130,6 +114,7 @@ export function ExperienceSection() {
 
     mm.add(LIVE_QUERY, () => {
       section.dataset.xp = "live"
+      const refreshRaf = requestAnimationFrame(() => ScrollTrigger.refresh())
       const q = gsap.utils.selector(section)
       const items = q<HTMLElement>(".xp-item")
       const segs = q<HTMLElement>(".xp-seg")
@@ -225,6 +210,7 @@ export function ExperienceSection() {
       setActive(tl.time())
 
       return () => {
+        cancelAnimationFrame(refreshRaf)
         st.kill()
         tl.kill()
         items.forEach((el) => el.classList.remove("is-active"))
@@ -316,16 +302,6 @@ export function ExperienceSection() {
                           <p className="text-[15px] leading-[1.45] text-white/60 mt-1">{exp.role}</p>
                         </div>
                         <p className="xp-fade xp-desc mt-4 text-base leading-[1.6] text-white/70 max-w-[62ch]">{exp.description}</p>
-                        {exp.link && (
-                          <a
-                            href={exp.link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="xp-fade inline-flex mt-3 text-[13px] text-white/70 hover:text-paper underline underline-offset-4 decoration-white/30 hover:decoration-white/70 transition-colors duration-300"
-                          >
-                            {exp.link.text}
-                          </a>
-                        )}
                       </div>
                     </li>
                   ))}

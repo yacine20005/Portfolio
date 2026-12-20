@@ -55,6 +55,7 @@ export function FeaturedProjectsCinema() {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       stage.dataset.cinema = "on"
+      const refreshRaf = requestAnimationFrame(() => ScrollTrigger.refresh())
 
       const q = gsap.utils.selector(stage)
       const panels = q<HTMLElement>(".cinema-panel")
@@ -117,8 +118,8 @@ export function FeaturedProjectsCinema() {
           )
           .fromTo(
             panel.querySelectorAll(".cinema-meta"),
-            { autoAlpha: 0, y: 32 },
-            { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.08, ease: "power2.out" },
+            { opacity: 0, y: 32, pointerEvents: "none" },
+            { opacity: 1, y: 0, pointerEvents: "auto", duration: 0.45, stagger: 0.08, ease: "power2.out" },
             `${label}+=0.6`
           )
           .to(rollers, { yPercent: (-100 * i) / total, duration: 0.5, ease: "power3.inOut" }, `${label}+=0.35`)
@@ -142,6 +143,7 @@ export function FeaturedProjectsCinema() {
       stage.addEventListener("focusin", onFocusIn)
 
       return () => {
+        cancelAnimationFrame(refreshRaf)
         stage.removeEventListener("focusin", onFocusIn)
         delete stage.dataset.cinema
       }

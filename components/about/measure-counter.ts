@@ -53,6 +53,8 @@ export function measureCounter(glyph: string, fontFamily: string, fontSize: numb
   while (t > minY && !ink(cx, t - 1)) t--
   while (b < maxY && !ink(cx, b + 1)) b++
 
+  if (r - l < 4 || b - t < 4) return null
+
   const k = fontSize / SAMPLE_SIZE
   return {
     dx: ((l + r) / 2 - (pad + advance / 2)) * k,
