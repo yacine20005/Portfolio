@@ -27,10 +27,15 @@ export function Footer() {
   }, [])
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText(EMAIL)
-    setCopiedEmail(true)
-    if (copyTimer.current) clearTimeout(copyTimer.current)
-    copyTimer.current = setTimeout(() => setCopiedEmail(false), 2000)
+    if (!navigator.clipboard?.writeText) return
+    navigator.clipboard
+      .writeText(EMAIL)
+      .then(() => {
+        setCopiedEmail(true)
+        if (copyTimer.current) clearTimeout(copyTimer.current)
+        copyTimer.current = setTimeout(() => setCopiedEmail(false), 2000)
+      })
+      .catch(() => {})
   }
 
   const handleScrollTop = () => {
@@ -108,7 +113,7 @@ export function Footer() {
       <div className="mt-20">
         <FooterWordmark />
         <div className="flex flex-col gap-4 px-5 pb-6 pt-5 text-caption uppercase tracking-[0.18em] text-paper/50 md:flex-row md:items-center md:justify-between md:px-10 md:pb-8">
-          <p>{copyrightText}</p>
+          <p suppressHydrationWarning>{copyrightText}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/mentions-legales" className={`py-1 transition-colors hover:text-paper ${FOCUS}`}>
               {fr ? "Mentions légales" : "Legal notice"}

@@ -16,6 +16,7 @@ import {
 import { ShaderAnimation } from "@/components/ui/shader-lines"
 import { useLanguage } from "@/components/providers/language-context"
 import {
+  AndroidIcon,
   ApkOnboardingModal,
   type InstallPlatform,
 } from "@/components/spark-love/apk-onboarding-modal"
@@ -25,22 +26,6 @@ const APK_DOWNLOAD_URL =
 const PWA_WEB_URL =
   process.env.NEXT_PUBLIC_SPARK_LOVE_PWA_URL ||
   "https://yacine20005.github.io/Spark-Love/"
-
-function AndroidIcon({ className = "h-5 w-5 shrink-0" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 576 512"
-      width={20}
-      height={20}
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-      className={className}
-    >
-      <path d="M420.55,301.93a24,24,0,1,1,24-24,24,24,0,0,1-24,24m-265.1,0a24,24,0,1,1,24-24,24,24,0,0,1-24,24m273.7-144.48,47.94-83a10,10,0,1,0-17.27-10h0l-48.54,84.07a301.25,301.25,0,0,0-246.56,0L116.18,64.45a10,10,0,1,0-17.27,10h0l47.94,83C64.53,202.22,8.24,285.55,0,384H576c-8.24-98.45-64.54-181.78-146.85-226.55" />
-    </svg>
-  )
-}
 
 const content = {
   fr: {
@@ -380,7 +365,7 @@ export default function SparkLovePage() {
                     {t.hero.subtitle}
                   </h2>
 
-                  <p className="text-base md:text-lg text-felt-gray max-w-xl leading-[1.65]">
+                  <p className="text-base md:text-lg text-neutral-400 max-w-xl leading-[1.65]">
                     {t.hero.desc}
                   </p>
 

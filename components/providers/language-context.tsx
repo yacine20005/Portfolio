@@ -17,11 +17,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("fr")
 
   useEffect(() => {
-    const saved = localStorage.getItem("portfolio-lang") as Language
-    if (saved === "fr" || saved === "en") {
-      setLanguageState(saved)
-      return
-    }
+    try {
+      const saved = localStorage.getItem("portfolio-lang") as Language | null
+      if (saved === "fr" || saved === "en") {
+        setLanguageState(saved)
+        return
+      }
+    } catch {}
     // Detect device/browser language for first-time visitors
     const browserLang = navigator.language?.slice(0, 2).toLowerCase()
     if (browserLang === "en") {
@@ -37,7 +39,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang)
-    localStorage.setItem("portfolio-lang", lang)
+    try {
+      localStorage.setItem("portfolio-lang", lang)
+    } catch {}
   }
 
   const dictionary = translations[language]

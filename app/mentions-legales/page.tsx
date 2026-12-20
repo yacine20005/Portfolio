@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { Footer } from "@/components/sections/footer"
 import { Header } from "@/components/sections/header"
 import { useLanguage } from "@/components/providers/language-context"
@@ -46,7 +47,7 @@ export default function MentionsLegalesPage() {
 
           <section>
             <h2 className="text-xl font-medium text-paper">{isFr ? "Données personnelles" : "Personal data"}</h2>
-            <p className="mt-3">{isFr ? "Les modalités de traitement des données et de gestion des traceurs sont détaillées dans la " : "Data-processing and tracking practices are detailed in the "}<a className="text-paper underline decoration-white/30 underline-offset-4" href="/politique-de-confidentialite">{isFr ? "politique de confidentialité" : "privacy policy"}</a>.</p>
+            <p className="mt-3">{isFr ? "Les modalités de traitement des données et de gestion des traceurs sont détaillées dans la " : "Data-processing and tracking practices are detailed in the "}<Link className="text-paper underline decoration-white/30 underline-offset-4" href="/politique-de-confidentialite">{isFr ? "politique de confidentialité" : "privacy policy"}</Link>.</p>
           </section>
         </div>
       </main>

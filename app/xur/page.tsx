@@ -213,13 +213,23 @@ export default function XurProjectPage() {
   const [selectedTopic, setSelectedTopic] = useState<number>(0)
   const [isWidgetMounted, setIsWidgetMounted] = useState(true)
   const [copiedEmbed, setCopiedEmbed] = useState(false)
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     return () => {
       if (streamIntervalRef.current) clearInterval(streamIntervalRef.current)
       if (tradTimeoutRef.current) clearTimeout(tradTimeoutRef.current)
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
     }
   }, [])
+
+  useEffect(() => {
+    if (streamIntervalRef.current) clearInterval(streamIntervalRef.current)
+    if (tradTimeoutRef.current) clearTimeout(tradTimeoutRef.current)
+    setSpeedTesting(false)
+    setTradDone(false)
+    setXurStreamText("")
+  }, [language])
 
   const runSpeedTest = () => {
     if (speedTesting) return
@@ -247,9 +257,15 @@ export default function XurProjectPage() {
   }
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(t.embed.code)
-    setCopiedEmbed(true)
-    setTimeout(() => setCopiedEmbed(false), 2000)
+    if (!navigator.clipboard?.writeText) return
+    navigator.clipboard
+      .writeText(t.embed.code)
+      .then(() => {
+        setCopiedEmbed(true)
+        if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
+        copyTimeoutRef.current = setTimeout(() => setCopiedEmbed(false), 2000)
+      })
+      .catch(() => {})
   }
 
   return (
@@ -272,11 +288,11 @@ export default function XurProjectPage() {
               <h2 className="text-lg md:text-2xl text-emerald-300/90 font-inter font-normal max-w-2xl mx-auto">
                 {t.hero.subtitle}
               </h2>
-              <p className="text-base md:text-lg text-felt-gray max-w-xl mx-auto mt-6 leading-[1.6]">
+              <p className="text-base md:text-lg text-neutral-400 max-w-xl mx-auto mt-6 leading-[1.6]">
                 {t.hero.desc}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center mt-10">
-                <Link href="/#chatbot" className="ghost-pill inline-flex items-center gap-2 bg-emerald-500 text-obsidian font-semibold border-emerald-400 hover:bg-emerald-400">
+                <Link href="/#chatbot" data-solid-cta="true" className="ghost-pill inline-flex items-center gap-2 bg-emerald-500 text-obsidian font-semibold border-emerald-400 hover:bg-emerald-400">
                   <Bot className="h-4 w-4 text-obsidian" /> {t.hero.ctaTestBot}
                 </Link>
                 <a href="https://github.com/yacine20005/Xur" target="_blank" rel="noopener noreferrer" className="ghost-pill inline-flex items-center gap-2">
@@ -531,6 +547,7 @@ export default function XurProjectPage() {
                 </div>
                 <Link
                   href="/#chatbot"
+                  data-solid-cta="true"
                   className="ghost-pill inline-flex items-center gap-2 bg-emerald-500 text-obsidian font-semibold border-emerald-400 hover:bg-emerald-400 shrink-0"
                 >
                   <Bot className="h-4 w-4 text-obsidian" />
@@ -596,7 +613,7 @@ export default function XurProjectPage() {
                 {t.cta.desc}
               </p>
               <div className="flex flex-wrap justify-center gap-4 mt-8">
-                <Link href="/#chatbot" className="ghost-pill inline-flex items-center gap-2 bg-emerald-500 text-obsidian font-semibold border-emerald-400 hover:bg-emerald-400">
+                <Link href="/#chatbot" data-solid-cta="true" className="ghost-pill inline-flex items-center gap-2 bg-emerald-500 text-obsidian font-semibold border-emerald-400 hover:bg-emerald-400">
                   <Bot className="h-4 w-4 text-obsidian" /> {t.cta.testBot}
                 </Link>
                 <a href="https://github.com/yacine20005/Xur" target="_blank" rel="noopener noreferrer" className="ghost-pill inline-flex items-center gap-2">

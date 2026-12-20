@@ -19,14 +19,29 @@ export function Header() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50)
     }
+    handleScroll()
     window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : ""
+    if (!menuOpen) return
+    const html = document.documentElement
+    const wasStopped = html.classList.contains("lenis-stopped")
+    const prevOverflow = document.body.style.overflow
+
+    html.classList.add("lenis-stopped")
+    document.body.style.overflow = "hidden"
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false)
+    }
+    window.addEventListener("keydown", handleKeyDown)
+
     return () => {
-      document.body.style.overflow = ""
+      window.removeEventListener("keydown", handleKeyDown)
+      if (!wasStopped) html.classList.remove("lenis-stopped")
+      document.body.style.overflow = prevOverflow
     }
   }, [menuOpen])
 
@@ -37,7 +52,7 @@ export function Header() {
   const closeMenu = () => setMenuOpen(false)
 
   const linkClass =
-    "text-caption font-inter font-normal text-felt-gray hover:text-paper transition-colors duration-[0.4s] ease py-2 min-h-[44px] inline-flex items-center"
+    "text-caption font-inter font-normal text-felt-gray hover:text-paper transition-colors duration-[0.4s] ease-out py-2 min-h-[44px] inline-flex items-center"
 
   return (
     <>
@@ -52,7 +67,7 @@ export function Header() {
           <Link
             href="/"
             onClick={closeMenu}
-            className="text-base font-inter font-normal text-paper hover:text-felt-gray transition-colors duration-[0.4s] ease tracking-tight py-2 min-h-[44px] inline-flex items-center"
+            className="text-base font-inter font-normal text-paper hover:text-felt-gray transition-colors duration-[0.4s] ease-out tracking-tight py-2 min-h-[44px] inline-flex items-center"
           >
             Yacine._
           </Link>
@@ -72,7 +87,7 @@ export function Header() {
             ) : (
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-caption font-inter font-medium text-paper bg-white/[0.06] border border-white/15 hover:bg-white/12 hover:border-white/30 transition-all duration-300 shadow-sm min-h-[44px]"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-caption font-inter font-medium text-paper bg-white/[0.06] border border-white/15 hover:bg-white/[0.12] hover:border-white/30 transition-all duration-300 shadow-sm min-h-[44px]"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>{language === "fr" ? "Retour au Portfolio" : "Back to Portfolio"}</span>
@@ -107,10 +122,12 @@ export function Header() {
       </header>
 
       <div
-        className={`fixed inset-0 z-30 bg-obsidian/98 backdrop-blur-sm flex flex-col items-center justify-center gap-8 transition-all duration-[0.6s] ease-signature md:hidden ${
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+        className={`fixed inset-0 z-30 bg-obsidian/[0.98] backdrop-blur-sm flex flex-col items-center justify-center gap-8 transition-all duration-[0.6s] ease-signature md:hidden ${
           menuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
+            ? "visible opacity-100 pointer-events-auto"
+            : "invisible opacity-0 pointer-events-none"
         }`}
       >
         {isHomePage ? (
@@ -119,7 +136,7 @@ export function Header() {
               key={link.id}
               href={link.href}
               onClick={closeMenu}
-              className="text-2xl font-inter font-light text-felt-gray hover:text-paper transition-colors duration-[0.4s] ease"
+              className="text-2xl font-inter font-light text-felt-gray hover:text-paper transition-colors duration-[0.4s] ease-out"
               style={{
                 transitionDelay: menuOpen ? `${i * 0.05}s` : "0s",
               }}
@@ -131,7 +148,7 @@ export function Header() {
           <Link
             href="/"
             onClick={closeMenu}
-            className="text-2xl font-inter font-light text-felt-gray hover:text-paper transition-colors duration-[0.4s] ease"
+            className="text-2xl font-inter font-light text-felt-gray hover:text-paper transition-colors duration-[0.4s] ease-out"
           >
             {language === "fr" ? "← Retour au Portfolio" : "← Back to Portfolio"}
           </Link>

@@ -136,7 +136,7 @@ export default function BackpackHeroPage() {
               <h2 className="text-lg md:text-2xl text-amber-300/80 font-inter font-normal max-w-2xl mx-auto">
                 {t.hero.subtitle}
               </h2>
-              <p className="text-base md:text-lg text-felt-gray max-w-xl mx-auto mt-6 leading-[1.6]">
+              <p className="text-base md:text-lg text-neutral-400 max-w-xl mx-auto mt-6 leading-[1.6]">
                 {t.hero.desc}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center mt-10">
@@ -169,11 +169,11 @@ export default function BackpackHeroPage() {
                     </p>
                     <ul className="space-y-2.5 pt-2 text-sm text-felt-gray">
                       <li className="flex items-start gap-2.5">
-                        <Check className="h-4.5 w-4.5 text-amber-400 shrink-0 mt-0.5" />
+                        <Check className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
                         <span>{t.features.f1.b1}</span>
                       </li>
                       <li className="flex items-start gap-2.5">
-                        <Check className="h-4.5 w-4.5 text-amber-400 shrink-0 mt-0.5" />
+                        <Check className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
                         <span>{t.features.f1.b2}</span>
                       </li>
                     </ul>
@@ -210,11 +210,11 @@ export default function BackpackHeroPage() {
                     </p>
                     <ul className="space-y-2.5 pt-2 text-sm text-felt-gray">
                       <li className="flex items-start gap-2.5">
-                        <Check className="h-4.5 w-4.5 text-amber-400 shrink-0 mt-0.5" />
+                        <Check className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
                         <span>{t.features.f2.b1}</span>
                       </li>
                       <li className="flex items-start gap-2.5">
-                        <Check className="h-4.5 w-4.5 text-amber-400 shrink-0 mt-0.5" />
+                        <Check className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
                         <span>{t.features.f2.b2}</span>
                       </li>
                     </ul>
@@ -248,11 +248,11 @@ export default function BackpackHeroPage() {
                     </p>
                     <ul className="space-y-2.5 pt-2 text-sm text-felt-gray">
                       <li className="flex items-start gap-2.5">
-                        <Check className="h-4.5 w-4.5 text-amber-400 shrink-0 mt-0.5" />
+                        <Check className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
                         <span>{t.features.f3.b1}</span>
                       </li>
                       <li className="flex items-start gap-2.5">
-                        <Check className="h-4.5 w-4.5 text-amber-400 shrink-0 mt-0.5" />
+                        <Check className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
                         <span>{t.features.f3.b2}</span>
                       </li>
                     </ul>

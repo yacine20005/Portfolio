@@ -51,7 +51,7 @@ function AppleIcon({ className = "h-4 w-4 shrink-0" }: { className?: string }) {
   )
 }
 
-function AndroidIcon({ className = "h-5 w-5 shrink-0" }: { className?: string }) {
+export function AndroidIcon({ className = "h-5 w-5 shrink-0" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 576 512"
@@ -59,6 +59,7 @@ function AndroidIcon({ className = "h-5 w-5 shrink-0" }: { className?: string })
       height={20}
       fill="currentColor"
       aria-hidden="true"
+      focusable="false"
       className={className}
     >
       <path d="M420.55,301.93a24,24,0,1,1,24-24,24,24,0,0,1-24,24m-265.1,0a24,24,0,1,1,24-24,24,24,0,0,1-24,24m273.7-144.48,47.94-83a10,10,0,1,0-17.27-10h0l-48.54,84.07a301.25,301.25,0,0,0-246.56,0L116.18,64.45a10,10,0,1,0-17.27,10h0l47.94,83C64.53,202.22,8.24,285.55,0,384H576c-8.24-98.45-64.54-181.78-146.85-226.55" />
@@ -112,6 +113,7 @@ interface ModalCopy {
   headerKicker: string
   platformLabel: string
   platformIos: string
+  platformIosShort: string
   platformAndroid: string
   title: string
   subtitle: string
@@ -170,6 +172,7 @@ const COPY: Record<"fr" | "en", ModalCopy> = {
     headerKicker: "Guide d'installation · v1.0.0",
     platformLabel: "Choisir votre appareil",
     platformIos: "iPhone & Web (PWA)",
+    platformIosShort: "iPhone & Web",
     platformAndroid: "Android (APK)",
     title: "Installer Spark Love sur Android",
     subtitle: "4 étapes simples pour installer l'application en moins d'une minute.",
@@ -341,6 +344,7 @@ const COPY: Record<"fr" | "en", ModalCopy> = {
     headerKicker: "Install guide · v1.0.0",
     platformLabel: "Choose your device",
     platformIos: "iPhone & Web (PWA)",
+    platformIosShort: "iPhone & Web",
     platformAndroid: "Android (APK)",
     title: "Install Spark Love on Android",
     subtitle: "4 simple steps to get the app running in under a minute.",
@@ -1443,20 +1447,21 @@ export function ApkOnboardingModal({
               type="button"
               aria-pressed={isIos}
               onClick={() => handlePlatformChange("ios")}
-              className={`min-h-[44px] rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6446] ${
+              className={`min-h-[44px] rounded-lg px-2 sm:px-3 py-2 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6446] ${
                 isIos
                   ? "bg-[#EE6446] text-[#15120E] shadow-sm"
                   : "text-[#C2B8A6] hover:text-[#F9F5EC] hover:bg-[#24201B]"
               }`}
             >
               <AppleIcon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{t.platformIos}</span>
+              <span className="truncate sm:hidden">{t.platformIosShort}</span>
+              <span className="hidden sm:inline truncate">{t.platformIos}</span>
             </button>
             <button
               type="button"
               aria-pressed={!isIos}
               onClick={() => handlePlatformChange("android")}
-              className={`min-h-[44px] rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6446] ${
+              className={`min-h-[44px] rounded-lg px-2 sm:px-3 py-2 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6446] ${
                 !isIos
                   ? "bg-[#EE6446] text-[#15120E] shadow-sm"
                   : "text-[#C2B8A6] hover:text-[#F9F5EC] hover:bg-[#24201B]"

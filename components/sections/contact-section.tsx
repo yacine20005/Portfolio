@@ -1,10 +1,15 @@
 "use client"
 
 import React, { useEffect, useRef, useState } from "react"
+import { gsap } from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useLanguage } from "@/components/providers/language-context"
 import { TextReveal } from "@/components/ui/text-reveal"
 import { Github, Linkedin, Check, Copy, Mail } from "lucide-react"
-import { useScrollReveal } from "@/hooks/use-scroll-reveal"
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Email: Mail,
@@ -17,36 +22,82 @@ export function ContactSection() {
   const { dictionary, language } = useLanguage()
   const { contactData } = dictionary
   const [copied, setCopied] = useState(false)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+  }, [])
 
   const handleCopyEmail = (e: React.MouseEvent, href: string) => {
+    if (!navigator.clipboard?.writeText) return
     e.preventDefault()
     const email = href.replace("mailto:", "")
-    navigator.clipboard.writeText(email)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    navigator.clipboard
+      .writeText(email)
+      .then(() => {
+        setCopied(true)
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+        copyTimerRef.current = setTimeout(() => setCopied(false), 2000)
+      })
+      .catch(() => {
+        window.location.href = href
+      })
   }
 
-  useScrollReveal(containerRef, "", contactData, { y: 25, start: "top 92%" })
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const anim = gsap.fromTo(
+      el,
+      { opacity: 0, y: 25 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 92%", toggleActions: "play none none none" },
+      }
+    )
+    return () => {
+      anim.scrollTrigger?.kill()
+      anim.kill()
+    }
+  }, [])
 
   useEffect(() => {
-    if (typeof window === "undefined") return
-
     const target = document.getElementById("xur-inline-target")
     if (!target || document.getElementById("xur-inline-card-mounted")) return
 
-    const oldScript =
-      document.getElementById("xur-widget-script") ||
-      document.querySelector('script[src*="widget.js"]')
-    if (oldScript) oldScript.remove()
+    const existing =
+      (document.getElementById("xur-widget-script") as HTMLScriptElement | null) ??
+      document.querySelector<HTMLScriptElement>(
+        'script[src*="xur-d449315b4f63.herokuapp.com/static/widget.js"]'
+      )
+
+    if (existing?.dataset.state === "loading") return
+    if (existing) existing.remove()
 
     const script = document.createElement("script")
     script.id = "xur-widget-script"
+    script.dataset.state = "loading"
     script.src = "https://xur-d449315b4f63.herokuapp.com/static/widget.js"
     script.setAttribute("data-api-key", "portfolio-key")
     script.setAttribute("data-forceddisplaytype", "inline")
+    script.setAttribute("data-lang", document.documentElement.lang || "fr")
     script.async = true
+    script.onload = () => {
+      script.dataset.state = "loaded"
+      if (!document.getElementById("xur-inline-target")) script.remove()
+    }
+    script.onerror = () => {
+      script.dataset.state = "error"
+    }
 
     document.body.appendChild(script)
+
+    return () => {
+      if (script.dataset.state !== "loading") script.remove()
+    }
   }, [])
 
   return (
@@ -71,7 +122,7 @@ export function ContactSection() {
 
         <div
           ref={containerRef}
-          className="mt-8 flex flex-wrap gap-4 opacity-0 items-center"
+          className="mt-8 flex flex-wrap gap-4 items-center"
         >
           {contactData.contacts.map((contact, i) => {
             const IconComponent = iconMap[contact.name]
