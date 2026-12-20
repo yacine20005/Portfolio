@@ -31,6 +31,9 @@ next-env.d.ts
 
 # Documentation
 DESIGN.md
+PRODUCT.md
 
 # Agent customizations
 /.agents
+/.codex
+/.impeccable
