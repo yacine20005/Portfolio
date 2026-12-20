@@ -1,7 +1,6 @@
 import type { Config } from "tailwindcss"
 
 const config = {
-  darkMode: ["class"],
   content: [
     "./components/**/*.{ts,tsx}",
     "./app/**/*.{ts,tsx}",
@@ -29,12 +28,10 @@ const config = {
       },
       fontSize: {
         caption: ["12px", { lineHeight: "1.19" }],
-        "body-sm": ["16px", { lineHeight: "1.15" }],
         body: ["18px", { lineHeight: "1.21" }],
       },
       borderRadius: {
         none: "0px",
-        pill: "75px",
       },
       transitionTimingFunction: {
         signature: "cubic-bezier(0.19, 1, 0.22, 1)",

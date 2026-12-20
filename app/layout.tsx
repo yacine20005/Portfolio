@@ -1,20 +1,41 @@
 import type React from "react"
-import { Analytics } from "@vercel/analytics/react"
+import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import "@/app/globals.css"
 import { MicrosoftClarity } from "@/components/microsoft-clarity"
 import { Inter } from "next/font/google"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll"
 import { CustomCursor } from "@/components/ui/custom-cursor"
 import { LanguageProvider } from "@/components/providers/language-context"
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" })
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#000000",
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://yacine-hamadouche.me"),
   alternates: {
     canonical: "./",
+  },
+  manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.png", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
   },
   title: {
     default: "Yacine Hamadouche | Computer Science Student & Developer",
@@ -55,6 +76,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
+    alternateLocale: ["fr_FR"],
     url: "https://yacine-hamadouche.me",
     siteName: "Yacine Hamadouche - Portfolio",
     title: "Yacine Hamadouche | Computer Science Student & Developer",
@@ -91,19 +113,6 @@ export default function RootLayout({
             `,
           }}
         />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/favicon.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#000000" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="format-detection" content="telephone=no" />
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta
-          name="apple-mobile-web-app-status-bar-style"
-          content="black-translucent"
-        />
       </head>
       <body className={`${inter.className} ${inter.variable} antialiased`}>
         <LanguageProvider>
@@ -127,7 +136,7 @@ export default function RootLayout({
                   url: "https://yacine-hamadouche.me",
                   description:
                     "Portfolio of Yacine Hamadouche showcasing full-stack web and mobile projects.",
-                  inLanguage: "en",
+                  inLanguage: ["fr", "en"],
                 },
                 {
                   "@type": "Person",

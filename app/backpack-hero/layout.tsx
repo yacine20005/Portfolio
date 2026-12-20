@@ -2,7 +2,7 @@ import { TransitionBootCover } from "@/components/transitions/boot-cover";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Backpack Hero | Java MVC Roguelike by Yacine",
+  title: "Backpack Hero | Java MVC Roguelike",
   description:
     "A desktop Java implementation of the Backpack Hero inventory management roguelike, engineered with clean OOP design, MVC architecture, and the Zen graphics library.",
   keywords: [

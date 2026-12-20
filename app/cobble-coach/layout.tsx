@@ -2,7 +2,7 @@ import { TransitionBootCover } from "@/components/transitions/boot-cover";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Cobble Coach | AI-Powered League of Legends Discord Bot by Yacine",
+    title: "Cobble Coach | AI-Powered League of Legends Discord Bot",
     description:
         "Cobble Coach is an advanced Discord bot leveraging the Riot Games API and Google Gemini to deliver automated, data-driven League of Legends coaching directly in your server.",
     keywords: [

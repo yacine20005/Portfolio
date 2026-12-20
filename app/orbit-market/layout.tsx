@@ -2,7 +2,7 @@ import { TransitionBootCover } from "@/components/transitions/boot-cover";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Orbit Market | Multi-Game Vendor Tracker by Yacine",
+  title: "Orbit Market | Multi-Game Vendor Tracker",
   description:
     "Orbit Market is a cross-platform mobile application for Destiny 2 and Warframe players. Track vendor inventories, world states, and game information in real-time.",
   keywords: [
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     "Vendor Tracker",
   ],
   icons: {
-    icon: "/orbit-market-icon.png",
+    icon: { url: "/orbit-market-icon.png", sizes: "192x192", type: "image/png" },
     shortcut: "/orbit-market-icon.png",
     apple: "/orbit-market-adaptive-icon.png",
   },
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/orbit-market-adaptive-icon.png",
-        width: 512,
-        height: 512,
+        width: 1024,
+        height: 1024,
         alt: "Orbit Market App Icon",
       },
     ],

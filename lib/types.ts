@@ -61,10 +61,6 @@ export interface Experience {
     title: string;
     role: string;
     description: string;
-    link?: {
-        text: string;
-        href: string;
-    };
 }
 
 export interface ExperienceData {
@@ -96,11 +92,7 @@ export interface FeaturedProjectTheme {
     gradientVia: string;
     gradientTo: string;
     textColor: string;
-    accentColor: string;
-    border: string;
-    tagBackground: string;
     tagColor: string;
-    tagBorder: string;
 }
 
 export interface FeaturedProject {
@@ -120,7 +112,6 @@ export interface FeaturedProjectsData {
 export interface WebsitesProject {
     title: string;
     description: string;
-    imagePath: string;
     /** Full-page capture, scrolled inside the window. */
     screenPath: string;
     link: string;

@@ -2,7 +2,7 @@ import { TransitionBootCover } from "@/components/transitions/boot-cover";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Xur | Real-Time RAG AI Chatbot & Web Widget by Yacine",
+  title: "Xur | Real-Time RAG AI Chatbot & Web Widget",
   description:
     "Xur is an ultra-lightweight, customizable RAG AI chatbot integrable with a single line of code, powered by FastAPI, Google Gemini, SSE streaming, and Vanilla JS.",
   keywords: [

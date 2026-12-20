@@ -33,8 +33,7 @@ The project follows a standard Next.js App Router structure:
 ├── hooks/              # Custom React hooks
 ├── lib/                # Utility functions, type definitions, and data
 │   ├── translations.ts # Bilingual content
-│   ├── static-data.ts  # Links, technologies, and themes
-│   └── utils.ts        # Helper functions
+│   └── static-data.ts  # Links, technologies, and themes
 ├── public/             # Static assets (images, documents)
 ```
 
