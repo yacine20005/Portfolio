@@ -19,12 +19,8 @@ export default function Home() {
   const [revealed, setRevealed] = useState(() => hasPreloaderRun())
 
   useEffect(() => {
-    if (typeof window === "undefined") return
     if (window.location.hash) {
       document.documentElement.classList.remove("preloader-lock", "lenis-stopped")
-      setLoading(false)
-      setRevealed(true)
-      setPreloaderHasRun(true)
     } else if (loading) {
       window.scrollTo(0, 0)
     }

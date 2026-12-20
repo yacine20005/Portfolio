@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react"
 import { gsap } from "gsap"
 import { WORDMARK, WORDMARK_CLASS } from "@/components/sections/hero-section"
 
@@ -14,11 +14,46 @@ const ROLL_LENGTH = 9
 const WEIGHT_EACH = 0.9
 const WEIGHT_STAGGER = 0.14
 
+const INTRO_WORDS = [
+  "HELLO",
+  "STUDENT",
+  "DEVELOPER",
+  "WEB",
+  "FULLSTACK",
+  "AI",
+  "GAME",
+  "FREELANCE",
+  "COFFEE",
+  "PASSIONATE",
+]
+
+const TECHNOLOGIES_WORDS = [
+  "PYTHON",
+  "FLASK",
+  "FAST API",
+  "C",
+  "TYPESCRIPT",
+  "REACT",
+  "NEXT JS",
+  "EXPO",
+  "BASH",
+  "JAVA",
+  "ANGULAR",
+  "POSTGRESQL",
+  "SQLITE",
+  "SUPABASE",
+  "DOCKER",
+]
+
+const emptySubscribe = () => () => {}
+const getClientMounted = () => true
+const getServerMounted = () => false
+
 export function Preloader({ onReveal, onComplete }: PreloaderProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const wordRef = useRef<HTMLSpanElement>(null)
   const counterRef = useRef<HTMLSpanElement>(null)
-  const [mounted, setMounted] = useState(false)
+  const mounted = useSyncExternalStore(emptySubscribe, getClientMounted, getServerMounted)
   const onCompleteRef = useRef(onComplete)
   const onRevealRef = useRef(onReveal)
 
@@ -35,41 +70,6 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
       ]),
     []
   )
-
-  const introWords = [
-    "HELLO",
-    "STUDENT",
-    "DEVELOPER",
-    "WEB",
-    "FULLSTACK",
-    "AI",
-    "GAME",
-    "FREELANCE",
-    "COFFEE",
-    "PASSIONATE",
-  ]
-
-  const technologies_words = [
-    "PYTHON",
-    "FLASK",
-    "FAST API",
-    "C",
-    "TYPESCRIPT",
-    "REACT",
-    "NEXT JS",
-    "EXPO",
-    "BASH",
-    "JAVA",
-    "ANGULAR",
-    "POSTGRESQL",
-    "SQLITE",
-    "SUPABASE",
-    "DOCKER"
-  ]
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   // Lift the pre-paint curtain only once the preloader itself is committed,
   // so no frame ever shows the page underneath.
@@ -191,7 +191,7 @@ export function Preloader({ onReveal, onComplete }: PreloaderProps) {
 
       const word = wordRef.current
       const counter = { v: 0 }
-      const words = [...introWords, ...technologies_words]
+      const words = [...INTRO_WORDS, ...TECHNOLOGIES_WORDS]
 
       gsap.set(".pl-roll", { xPercent: -50, yPercent: 100 / ROLL_LENGTH })
       gsap.set(".pl-seam", { scaleX: 0 })

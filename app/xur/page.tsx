@@ -215,20 +215,25 @@ export default function XurProjectPage() {
   const [copiedEmbed, setCopiedEmbed] = useState(false)
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  const [prevLanguage, setPrevLanguage] = useState(language)
+  if (prevLanguage !== language) {
+    setPrevLanguage(language)
+    setSpeedTesting(false)
+    setTradDone(false)
+    setXurStreamText("")
+  }
+
   useEffect(() => {
     return () => {
-      if (streamIntervalRef.current) clearInterval(streamIntervalRef.current)
-      if (tradTimeoutRef.current) clearTimeout(tradTimeoutRef.current)
       if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
     }
   }, [])
 
   useEffect(() => {
-    if (streamIntervalRef.current) clearInterval(streamIntervalRef.current)
-    if (tradTimeoutRef.current) clearTimeout(tradTimeoutRef.current)
-    setSpeedTesting(false)
-    setTradDone(false)
-    setXurStreamText("")
+    return () => {
+      if (streamIntervalRef.current) clearInterval(streamIntervalRef.current)
+      if (tradTimeoutRef.current) clearTimeout(tradTimeoutRef.current)
+    }
   }, [language])
 
   const runSpeedTest = () => {

@@ -88,7 +88,9 @@ export function TextReveal({
 
   return (
     <Component
-      ref={containerRef as React.RefObject<any>}
+      ref={(node: HTMLElement | null) => {
+        containerRef.current = node
+      }}
       aria-label={text}
       className={className}
     >

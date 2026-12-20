@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useCallback, useEffect, useId, useRef, useState } from "react"
+import React, { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
 import {
   ArrowRight,
@@ -21,6 +21,10 @@ import {
   Sparkles,
   X,
 } from "lucide-react"
+
+const emptySubscribe = () => () => {}
+const getClientMounted = () => true
+const getServerMounted = () => false
 
 export type InstallPlatform = "ios" | "android"
 
@@ -574,30 +578,29 @@ function AndroidPhonePreview({
   hasStartedDownload,
   onDownloadSimulated,
 }: PhonePreviewProps) {
-  const [previewDownloaded, setPreviewDownloaded] = useState(false)
+  const [previewDownloaded, setPreviewDownloaded] = useState(hasStartedDownload)
+  const [prevHasStartedDownload, setPrevHasStartedDownload] = useState(hasStartedDownload)
   const [allowSourceOn, setAllowSourceOn] = useState(false)
+  const [prevStep, setPrevStep] = useState(step)
   const [previewInstalled, setPreviewInstalled] = useState(false)
   const [sideBRevealed, setSideBRevealed] = useState(true)
 
-  useEffect(() => {
+  if (hasStartedDownload !== prevHasStartedDownload) {
+    setPrevHasStartedDownload(hasStartedDownload)
     setPreviewDownloaded(hasStartedDownload)
-  }, [hasStartedDownload])
+  }
+
+  if (step !== prevStep) {
+    setPrevStep(step)
+    if (step === 1) setAllowSourceOn(false)
+  }
 
   useEffect(() => {
     if (step !== 1) return
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-    if (reducedMotion) {
-      setAllowSourceOn(true)
-      return
-    }
-
-    setAllowSourceOn(false)
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const timer = window.setTimeout(() => {
       setAllowSourceOn(true)
-    }, 450)
+    }, reducedMotion ? 0 : 450)
     return () => window.clearTimeout(timer)
   }, [step])
 
@@ -944,29 +947,28 @@ function IosPhonePreview({
   hasLaunchedPwa,
   onLaunchSimulated,
 }: IosPhonePreviewProps) {
-  const [previewOpened, setPreviewOpened] = useState(false)
+  const [previewOpened, setPreviewOpened] = useState(hasLaunchedPwa)
+  const [prevHasLaunchedPwa, setPrevHasLaunchedPwa] = useState(hasLaunchedPwa)
   const [shareSheetOpen, setShareSheetOpen] = useState(true)
+  const [prevStep, setPrevStep] = useState(step)
   const [showHomeScreen, setShowHomeScreen] = useState(false)
 
-  useEffect(() => {
+  if (hasLaunchedPwa !== prevHasLaunchedPwa) {
+    setPrevHasLaunchedPwa(hasLaunchedPwa)
     setPreviewOpened(hasLaunchedPwa)
-  }, [hasLaunchedPwa])
+  }
+
+  if (step !== prevStep) {
+    setPrevStep(step)
+    if (step === 1) setShareSheetOpen(false)
+  }
 
   useEffect(() => {
     if (step !== 1) return
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-    if (reducedMotion) {
-      setShareSheetOpen(true)
-      return
-    }
-
-    setShareSheetOpen(false)
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const timer = window.setTimeout(() => {
       setShareSheetOpen(true)
-    }, 450)
+    }, reducedMotion ? 0 : 450)
     return () => window.clearTimeout(timer)
   }, [step])
 
@@ -1228,11 +1230,30 @@ export function ApkOnboardingModal({
   initialPlatform = "android",
   language,
 }: ApkOnboardingModalProps) {
-  const [mounted, setMounted] = useState(false)
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    getClientMounted,
+    getServerMounted
+  )
   const [platform, setPlatform] = useState<InstallPlatform>(initialPlatform)
   const [activeStep, setActiveStep] = useState(0)
   const [hasStartedDownload, setHasStartedDownload] = useState(false)
   const [hasLaunchedPwa, setHasLaunchedPwa] = useState(false)
+  const [prevOpen, setPrevOpen] = useState(open)
+  const [prevInitialPlatform, setPrevInitialPlatform] = useState(initialPlatform)
+
+  if (open !== prevOpen || initialPlatform !== prevInitialPlatform) {
+    setPrevOpen(open)
+    setPrevInitialPlatform(initialPlatform)
+    if (open) {
+      setPlatform(initialPlatform)
+      setActiveStep(0)
+    } else {
+      setActiveStep(0)
+      setHasStartedDownload(false)
+      setHasLaunchedPwa(false)
+    }
+  }
 
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
@@ -1251,22 +1272,6 @@ export function ApkOnboardingModal({
   const currentStep = activeSteps[safeStepIndex]
   const accentStyle = ACCENT_STYLES[currentStep.accent]
   const totalSteps = activeSteps.length
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  // Sync platform & reset flow cleanly on open/close
-  useEffect(() => {
-    if (open) {
-      setPlatform(initialPlatform)
-      setActiveStep(0)
-    } else {
-      setActiveStep(0)
-      setHasStartedDownload(false)
-      setHasLaunchedPwa(false)
-    }
-  }, [open, initialPlatform])
 
   const handlePlatformChange = useCallback((nextPlatform: InstallPlatform) => {
     setPlatform(nextPlatform)

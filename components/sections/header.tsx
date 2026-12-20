@@ -9,11 +9,12 @@ import { ArrowLeft } from "lucide-react"
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuOpenPathname, setMenuOpenPathname] = useState<string | null>(null)
   const { dictionary, language } = useLanguage()
   const { navLinks } = dictionary
   const pathname = usePathname()
   const isHomePage = pathname === "/"
+  const menuOpen = menuOpenPathname === pathname
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,7 +35,7 @@ export function Header() {
     document.body.style.overflow = "hidden"
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false)
+      if (e.key === "Escape") setMenuOpenPathname(null)
     }
     window.addEventListener("keydown", handleKeyDown)
 
@@ -45,11 +46,7 @@ export function Header() {
     }
   }, [menuOpen])
 
-  useEffect(() => {
-    setMenuOpen(false)
-  }, [pathname])
-
-  const closeMenu = () => setMenuOpen(false)
+  const closeMenu = () => setMenuOpenPathname(null)
 
   const linkClass =
     "text-caption font-inter font-normal text-felt-gray hover:text-paper transition-colors duration-[0.4s] ease-out py-2 min-h-[44px] inline-flex items-center"
@@ -97,7 +94,7 @@ export function Header() {
           </nav>
 
           <button
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => setMenuOpenPathname(menuOpen ? null : pathname)}
             className="md:hidden flex flex-col items-center justify-center gap-[5px] p-3 -mr-3 min-h-[44px] min-w-[44px]"
             aria-label="Toggle menu"
             aria-expanded={menuOpen}

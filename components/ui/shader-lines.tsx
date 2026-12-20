@@ -55,6 +55,7 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string) 
 
 export function ShaderAnimation({ color = [1.0, 1.0, 1.0] }: { color?: [number, number, number] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [r, g, b] = color
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -99,7 +100,7 @@ export function ShaderAnimation({ color = [1.0, 1.0, 1.0] }: { color?: [number, 
     const resLoc = gl.getUniformLocation(program, "resolution")
     const timeLoc = gl.getUniformLocation(program, "time")
     const colorLoc = gl.getUniformLocation(program, "uColor")
-    gl.uniform3f(colorLoc, color[0], color[1], color[2])
+    gl.uniform3f(colorLoc, r, g, b)
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let time = 1.0
@@ -177,7 +178,7 @@ export function ShaderAnimation({ color = [1.0, 1.0, 1.0] }: { color?: [number, 
       gl.deleteShader(vs)
       gl.deleteShader(fs)
     }
-  }, [color[0], color[1], color[2]])
+  }, [r, g, b])
 
   return <canvas ref={canvasRef} className="w-full h-full absolute inset-0" />
 }

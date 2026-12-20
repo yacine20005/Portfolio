@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties } from "react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useLanguage } from "@/components/providers/language-context"
@@ -62,18 +62,20 @@ function buildTracks(experiences: Experience[], axisEnd: number) {
   return placed.map(({ kind, ...t }) => ({ ...t, lane: kind === "study" ? t.lane : studyLanes + t.lane })) as Track[]
 }
 
+const emptySubscribe = () => () => {}
+const getClientMonth = () => {
+  const d = new Date()
+  return d.getFullYear() * 12 + d.getMonth()
+}
+const getServerMonth = () => null
+
 export function ExperienceSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const { dictionary, language } = useLanguage()
   const { experienceData } = dictionary
   const { experiences, labels } = experienceData
   // "Today" is only known in the browser: the page is prerendered.
-  const [now, setNow] = useState<number | null>(null)
-
-  useEffect(() => {
-    const d = new Date()
-    setNow(d.getFullYear() * 12 + d.getMonth())
-  }, [])
+  const now = useSyncExternalStore(emptySubscribe, getClientMonth, getServerMonth)
 
   const axis = useMemo(() => {
     const starts = experiences.map((e) => toMonths(e.period.start))

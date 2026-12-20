@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect } from "react"
+import React, { createContext, useContext, useEffect, useSyncExternalStore } from "react"
 import { translations, TranslationDictionary } from "@/lib/translations"
 
 type Language = "fr" | "en"
@@ -11,37 +11,62 @@ interface LanguageContextType {
   dictionary: TranslationDictionary
 }
 
+const STORAGE_KEY = "portfolio-lang"
+const listeners = new Set<() => void>()
+let memoryLanguage: Language | null = null
+
+function emitLanguageChange() {
+  listeners.forEach((listener) => listener())
+}
+
+function subscribeLanguage(listener: () => void) {
+  listeners.add(listener)
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY) {
+      memoryLanguage = null
+      listener()
+    }
+  }
+  window.addEventListener("storage", handleStorage)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener("storage", handleStorage)
+  }
+}
+
+function getClientLanguage(): Language {
+  if (memoryLanguage) return memoryLanguage
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved === "fr" || saved === "en") return saved
+  } catch {}
+  const browserLang = navigator.language?.slice(0, 2).toLowerCase()
+  return browserLang === "en" ? "en" : "fr"
+}
+
+function getServerLanguage(): Language {
+  return "fr"
+}
+
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("fr")
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("portfolio-lang") as Language | null
-      if (saved === "fr" || saved === "en") {
-        setLanguageState(saved)
-        return
-      }
-    } catch {}
-    // Detect device/browser language for first-time visitors
-    const browserLang = navigator.language?.slice(0, 2).toLowerCase()
-    if (browserLang === "en") {
-      setLanguageState("en")
-    } else {
-      setLanguageState("fr") // Default to French for all other languages
-    }
-  }, [])
+  const language = useSyncExternalStore(
+    subscribeLanguage,
+    getClientLanguage,
+    getServerLanguage
+  )
 
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
 
   const setLanguage = (lang: Language) => {
-    setLanguageState(lang)
+    memoryLanguage = lang
     try {
-      localStorage.setItem("portfolio-lang", lang)
+      localStorage.setItem(STORAGE_KEY, lang)
     } catch {}
+    emitLanguageChange()
   }
 
   const dictionary = translations[language]

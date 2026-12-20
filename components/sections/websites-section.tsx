@@ -189,7 +189,7 @@ export function WebsitesSection() {
       </div>
 
       <ol className="ws-list">
-        {sites.map((site, i) => {
+        {sites.map((site) => {
           const live = site.available !== false
           const domain = domainOf(site.link)
           const cta = live ? (fr ? "Visiter le site" : "Visit website") : fr ? "Site indisponible" : "Website unavailable"

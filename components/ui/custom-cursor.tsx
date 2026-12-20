@@ -27,14 +27,20 @@ export function CustomCursor() {
   const magneticElRef = useRef<HTMLElement | null>(null)
   const hoveredElRef = useRef<HTMLElement | null>(null)
   const [ringStyle, setRingStyle] = useState(DEFAULT_RING_STYLE)
+  const [prevPathname, setPrevPathname] = useState(pathname)
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname)
+    setIsHovered(false)
+    setRingStyle(DEFAULT_RING_STYLE)
+  }
 
   useEffect(() => {
     if (magneticElRef.current) {
       gsap.set(magneticElRef.current, { x: 0, y: 0 })
     }
     magneticElRef.current = null
-    setIsHovered(false)
-    setRingStyle(DEFAULT_RING_STYLE)
+    hoveredElRef.current = null
   }, [pathname])
 
   useEffect(() => {
