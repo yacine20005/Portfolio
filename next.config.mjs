@@ -36,6 +36,10 @@ const nextConfig = {
         destination: `${posthogAssetsHost}/static/:path*`,
       },
       {
+        source: "/ingest/array/:path*",
+        destination: `${posthogAssetsHost}/array/:path*`,
+      },
+      {
         source: "/ingest/:path*",
         destination: `${posthogHost}/:path*`,
       },
