@@ -3,10 +3,8 @@ import posthog from "posthog-js"
 const ALLOWED_HOSTS = new Set([
   "yacine-hamadouche.me",
   "www.yacine-hamadouche.me",
-  "whoami.yacine-hamadouche.me",
   "yacine-hamadouche.tech",
   "www.yacine-hamadouche.tech",
-  "whoami.yacine-hamadouche.tech",
 ])
 
 const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY
