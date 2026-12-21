@@ -90,9 +90,6 @@ export function Header() {
                 <span>{language === "fr" ? "Retour au Portfolio" : "Back to Portfolio"}</span>
               </Link>
             )}
-            <a href="/whoami" className={linkClass}>
-              whoami
-            </a>
             <LanguageToggle />
           </nav>
 
@@ -155,13 +152,6 @@ export function Header() {
         )}
 
         <div className="flex flex-col items-center gap-6 mt-4">
-          <a
-            href="/whoami"
-            onClick={closeMenu}
-            className="text-lg font-inter font-light text-felt-gray hover:text-paper transition-colors duration-[0.4s] ease-out"
-          >
-            whoami
-          </a>
           <a
             href="mailto:ya.hamadouche@gmail.com"
             onClick={closeMenu}

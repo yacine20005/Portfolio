@@ -9,12 +9,21 @@ const WHOAMI_HOSTS = new Set([
 export function proxy(request: NextRequest) {
   const rawHost = request.headers.get("x-forwarded-host") || request.headers.get("host") || ""
   const host = rawHost.toLowerCase().split(",")[0].trim().split(":")[0]
+  const { pathname } = request.nextUrl
+
+  if (
+    process.env.NODE_ENV !== "development" &&
+    (WHOAMI_HOSTS.has(host) || pathname === "/whoami" || pathname.startsWith("/whoami/"))
+  ) {
+    return new NextResponse(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    })
+  }
 
   if (!WHOAMI_HOSTS.has(host)) {
     return NextResponse.next()
   }
-
-  const { pathname } = request.nextUrl
 
   // Let Next.js internals, API routes, already-prefixed paths, and static files pass through.
   if (
